@@ -1,0 +1,57 @@
+from enum import Enum
+
+
+class Constants():
+    class Action(Enum):
+        BLIND = 1
+        CHECK = 2
+        CALL = 3
+        OPEN = 4
+        RAISE = 5
+        FOLD = 6
+
+        def __str__(self):
+            return '{0}'.format(self.name).lower()
+
+    class Position(Enum):
+        UNKNOWN = 99
+        BTN = 0
+        SB = 1
+        BB = 2
+        UTG = 3
+        UTG_1 = 4
+        UTG_2 = 5
+        UTG_3 = 6
+        HJ = 7
+        CO = 8
+
+        def __str__(self):
+            return '{0}'.format(self.name).lower()
+
+    class Street(Enum):
+        PREFLOP = 0
+        FLOP = 1
+        TURN = 2
+        RIVER = 3
+        SHOWDOWN = 4
+
+        def __str__(self):
+            return '{0}'.format(self.name).lower()
+
+    class MsgType(Enum):
+        GAME_START = 101  # the game starts
+        GAME_CLOSE = 102  # the game ends
+        HAND_START = 103  # a hand of game starts
+        HAND_FINISH = 104  # a hand of game finishes
+        ROUND_START = 105  # a betting round starts
+        NOTIFY_ACTION = 106  # action taken by someone, blind included
+        SHOW_DOWN = 107  # showdown hole cards
+
+        PLAYER_IN = 201  # player is seated
+        DEAL_HOLECARD = 202  # hole cards dealed
+        ERROR = 203  # an error happened
+        PLAYER_OUT = 204  # player is tapped out
+
+        ASK_ACTION = 301  # dealer asks player for action
+
+        DECLARE_ACTION = 401  # an action declared by player

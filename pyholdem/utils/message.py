@@ -1,0 +1,178 @@
+from marshmallow import Schema, fields, ValidationError
+from pyholdem.core.constants import Constants
+import schemas
+
+
+class Message(object):
+
+    def __init__(self, code, data):
+        self.code = code
+        self.data = data
+
+    @classmethod
+    def create_message(cls, code, *args, **kwargs):
+        if code == Constants.MsgType.GAME_START:
+            return cls._create_game_start(*args, **kwargs)
+        elif code == Constants.MsgType.GAME_CLOSE:
+            return cls._create_game_close(*args, **kwargs)
+        elif code == Constants.MsgType.HAND_START:
+            return cls._create_hand_start(*args, **kwargs)
+        elif code == Constants.MsgType.HAND_FINISH:
+            return cls._create_hand_finish(*args, **kwargs)
+        elif code == Constants.MsgType.ROUND_START:
+            return cls._create_round_start(*args, **kwargs)
+        elif code == Constants.MsgType.NOTIFY_ACTION:
+            return cls._create_notify_action(*args, **kwargs)
+        elif code == Constants.MsgType.SHOW_DOWN:
+            return cls._create_showdown(*args, **kwargs)
+        elif code == Constants.MsgType.PLAYER_IN:
+            return cls._create_player_in(*args, **kwargs)
+        elif code == Constants.MsgType.DEAL_HOLECARD:
+            return cls._create_deal_holecard(*args, **kwargs)
+        elif code == Constants.MsgType.ERROR:
+            return cls._create_error(*args, **kwargs)
+        elif code == Constants.MsgType.PLAYER_OUT:
+            return cls._create_player_out(*args, **kwargs)
+        elif code == Constants.MsgType.ASK_ACTION:
+            return cls._create_ask_action(*args, **kwargs)
+        elif code == Constants.MsgType.DECLARE_ACTION:
+            return cls._create_declare_action(*args, **kwargs)
+        else:
+            print(f'unknown message: {code}')
+
+    @classmethod
+    def _create_game_start(cls, small_blind, players):
+        schema = schemas.SchemaPlayer(many=True)
+        data = {
+            'blind': small_blind,
+            'players': schema.dump(players)
+        }
+        return cls(Constants.MsgType.GAME_START, data)
+
+    @classmethod
+    def _create_game_close(cls, hands_played, players):
+        schema = schemas.SchemaPlayer(many=True)
+        data = {
+            'hands_played': hands_played,
+            'players': schema.dump(players)
+        }
+        return cls(Constants.MsgType.GAME_CLOSE, data)
+
+    @classmethod
+    def _create_hand_start(cls, players):
+        schema = schemas.SchemaPlayer(many=True)
+        data = {
+            'players': schema.dump(players)
+        }
+        return cls(Constants.MsgType.HAND_START, data)
+
+    @classmethod
+    def _create_hand_finish(cls, winners):
+        schema = schemas.SchemaWinner(many=True)
+        data = {
+            'winners': schema.dump(winners)
+        }
+        return cls(Constants.MsgType.HAND_FINISH, data)
+
+    @classmethod
+    def _create_round_start(cls, name, community_cards):
+        schema = schemas.SchemaCard(many=True)
+        data = {
+            'name': name,
+            'community_cards': schema.dump(community_cards)
+        }
+        return cls(Constants.MsgType.ROUND_START, data)
+
+    @classmethod
+    def _create_notify_action(cls, player_name, action):
+        schema = schemas.SchemaAction()
+        data = {
+            'player_name': player_name,
+            'action': schema.dump(action)
+        }
+        return cls(Constants.MsgType.NOTIFY_ACTION, data)
+
+    @classmethod
+    def _create_showdown(cls, player_name, cards):
+        schema = schemas.SchemaCard(many=True)
+        data = {
+            'player_name': player_name,
+            'hole': schema.dump(cards[0]),
+            'community': schema.dump(cards[1]),
+            'hand': schema.dump(cards[2])
+        }
+        return cls(Constants.MsgType.SHOW_DOWN, data)
+
+    @classmethod
+    def _create_player_in(cls, uuid, player):
+        schema = schemas.SchemaPlayer()
+        data = {
+            'uuid': uuid,
+            'player': schema.dump(player)
+        }
+        return cls(Constants.MsgType.PLAYER_IN, data)
+
+    @classmethod
+    def _create_deal_holecard(cls, uuid, cards):
+        schema = schemas.SchemaCard(many=True)
+        data = {
+            'uuid': uuid,
+            'cards': schema.dump(cards)
+        }
+        return cls(Constants.MsgType.DEAL_HOLECARD, data)
+
+    @classmethod
+    def _create_error(cls, err_code, err_msg):
+        data = {
+            'error_code': err_code,
+            'error_message': err_msg
+        }
+        return cls(Constants.MsgType.ERROR, data)
+
+    @classmethod
+    def _create_player_out(cls, uuid, player):
+        schema = schemas.SchemaPlayer()
+        data = {
+            'uuid': uuid,
+            'player': schema.dump(player)
+        }
+        return cls(Constants.MsgType.PLAYER_OUT, data)
+
+    @classmethod
+    def _create_ask_action(cls, uuid, action_options):
+        schema = schemas.SchemaAction(many=True)
+        data = {
+            'uuid': uuid,
+            'options': schema.dump(action_options)
+        }
+        return cls(Constants.MsgType.ASK_ACTION, data)
+
+    @classmethod
+    def _create_declare_action(cls, uuid, action):
+        schema = schemas.SchemaAction()
+        data = {
+            'uuid': uuid,
+            'action': schema.dump(action)
+        }
+        return cls(Constants.MsgType.DECLARE_ACTION, data)
+
+
+class MessageRouter():
+
+    def __init__(self):
+        self._map = {}
+
+    def subscribe(self, address, receiver):
+        self._map[address] = receiver
+
+    def send_message(self, message, address=None):
+        if message.code < 200:
+            # broadcasting
+            for h in self._map.values():
+                h.received_broadcast(message)
+        elif message.code < 300:
+            self._map[address].received_notification(message)
+        elif message.code < 400:
+            return self._map[address].received_request(message)
+        else:
+            raise ValueError(f'unknown message: {message.code}')
