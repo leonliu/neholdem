@@ -1,6 +1,7 @@
 import uuid
 from pyholdem.utils.schemas import SchemaPlayer
 from pyholdem.core.constants import Constants
+from pyholdem.core.action import Action
 
 
 class Player(object):
@@ -10,13 +11,23 @@ class Player(object):
         self.uuid = uuid.uuid4().hex
         self.stack = initial_stack
         self.position = Constants.Position.UNKNOWN
-        self._cur_paid_amount = 0
+        self._paid_amount_of_hand = 0  # total paid amount in current hand
+        self._paid_amount_of_round = 0 # total paid amount in current round
+        self._balance = 0
         self.hole_card = []
         self._last_action = None
 
     @property
-    def cur_paid_amount(self):
-        return self._cur_paid_amount
+    def paid_amount_of_hand(self):
+        return self._paid_amount_of_hand
+
+    @property
+    def paid_amount_of_round(self):
+        return self._paid_amount_of_round
+
+    @property
+    def balance(self):
+        return self._balance
 
     @property
     def last_action(self):
@@ -32,19 +43,30 @@ class Player(object):
             raise ValueError(f'Invalid number of cards: {len(cards)}')
         self.hole_card = cards
 
-    def reset(self):
+    def hand_reset(self):
         self.hole_card.clear()
         self.position = Constants.Position.UNKNOWN
         self._last_action = None
-        self._cur_paid_amount = 0
+        self._paid_amount_of_hand = 0
+        self._paid_amount_of_round = 0
+
+    def round_reset(self):
+        self._last_action = None
+        self._paid_amount_of_round = 0
 
     def award(self, amount):
         self.stack += amount
+        self._balance += amount
 
-    def take_action(self, action):
-        self.stack -= (action.amount - self._cur_paid_amount)
-        self._cur_paid_amount = action.amount
+    def take_action(self, option, amount):
+        self.stack -= (amount - self._paid_amount_of_round)
+        self._balance -= (amount - self._paid_amount_of_round)
+        self._paid_amount_of_hand += (amount - self._paid_amount_of_round)
+        self._paid_amount_of_round = amount
+        action = Action(self, option, amount, self.stack == 0)
         self._last_action = action
+
+        return action
 
     def is_allin(self):
         return self._last_action and self.stack == 0
@@ -96,7 +118,7 @@ class Player(object):
         if not self.is_active():
             return False
 
-        if self.last_action and self.cur_paid_amount == bet_amount:
+        if self.last_action and self.last_action.amount == bet_amount:
             if not (self.position == Constants.Position.BB and self.last_action.is_force_blind()):
                 return False
         return True

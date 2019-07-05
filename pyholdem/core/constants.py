@@ -6,7 +6,7 @@ class Constants():
         BLIND = 1
         CHECK = 2
         CALL = 3
-        OPEN = 4
+        BET = 4
         RAISE = 5
         FOLD = 6
 

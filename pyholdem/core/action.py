@@ -4,7 +4,7 @@ from pyholdem.core.constants import Constants
 
 class Action(object):
 
-    def __init__(self, player, option, amount=0, plus=0, pseudo=False):
+    def __init__(self, player, option, amount=0, allin=False):
         """An action describes how player bets in the game. There are two types
         of actions that can be performed: opening actions and closing actions.
 
@@ -19,16 +19,13 @@ class Action(object):
             option {Constants.Action} -- action type
 
         Keyword Arguments:
-            amount {int} -- total amount of bet in current round, accumulative (default: {0})
-            plus {int} -- the amount of raised money (default: {0})
-            pseudo {bool} -- pseudo action is all-in call, open, or raise with
-            insufficent chips (default: {False})
+            amount {int} -- amount of bet (default: {0})
+            allin {bool} -- if action is all-in call, open, or raise(default: {False})
         """
         self._player = player
         self._option = option
         self._amount = amount
-        self._plus = plus
-        self._pseudo = pseudo
+        self._allin = allin
 
     @property
     def player(self):
@@ -43,17 +40,20 @@ class Action(object):
         return self._amount
 
     @property
-    def pseudo(self):
-        return self._pseudo
+    def is_allin(self):
+        return self._allin
 
     def name(self):
-        return str(self._option)
+        if not self._allin:
+            return str(self._option)
+        else:
+            return 'allin'
 
     def is_check(self):
         return self._option == Constants.Action.CHECK
 
     def is_open_bet(self):
-        return self._option == Constants.Action.OPEN
+        return self._option == Constants.Action.BET
 
     def is_force_blind(self):
         return self._option == Constants.Action.BLIND

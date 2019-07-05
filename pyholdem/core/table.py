@@ -127,10 +127,14 @@ class Table(object):
                 seat.leave(player)
                 self._players.remove(player)
 
-    def reset(self):
+    def hand_reset(self):
         self._community_cards.clear()
         for seat in self._seats:
-            seat.reset()
+            seat.hand_reset()
+
+    def round_reset(self):
+        for seat in self._seats:
+            seat.round_reset()
 
     def add_community_card(self, cards):
         if len(self._community_cards) == 5:

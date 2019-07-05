@@ -7,37 +7,37 @@ class TestPot(unittest.TestCase):
     def setUp(self):
         player1 = Mock()
         player1.hole_card = [Card('Js'), Card('6s')]
-        player1.cur_paid_amount = 50
+        player1.paid_amount_of_hand = 50
         player1.is_active = Mock(return_value=True)
         player1.is_allin = Mock(return_value=True)
 
         player2 = Mock()
         player2.hole_card = [Card('8s'), Card('Td')]
-        player2.cur_paid_amount = 120
+        player2.paid_amount_of_hand = 120
         player2.is_active = Mock(return_value=True)
         player2.is_allin = Mock(return_value=False)
 
         player3 = Mock()
         player3.hole_card = [Card('Ac'), Card('8h')]
-        player3.cur_paid_amount = 75
+        player3.paid_amount_of_hand = 75
         player3.is_active = Mock(return_value=True)
         player3.is_allin = Mock(return_value=True)
 
         player4 = Mock()
         player4.hole_card = [Card('5c'), Card('5d')]
-        player4.cur_paid_amount = 100
+        player4.paid_amount_of_hand = 100
         player4.is_active = Mock(return_value=True)
         player4.is_allin = Mock(return_value=True)
 
         player5 = Mock()
         player5.hole_card = [Card('2s'), Card('4c')]
-        player5.cur_paid_amount = 20
+        player5.paid_amount_of_hand = 20
         player5.is_active = Mock(return_value=False)
         player5.is_allin = Mock(return_value=False)
 
         player6 = Mock()
         player6.hole_card = [Card('Ad'), Card('4d')]
-        player6.cur_paid_amount = 120
+        player6.paid_amount_of_hand = 120
         player6.is_active = Mock(return_value=True)
         player6.is_allin = Mock(return_value=False)
 
@@ -82,31 +82,31 @@ class TestPot(unittest.TestCase):
     def _setup_players_for_case2(self):
         player1 = Mock()
         player1.hole_card = [Card('As'), Card('Qc')]
-        player1.cur_paid_amount = 100
+        player1.paid_amount_of_hand = 100
         player1.is_active = Mock(return_value=True)
         player1.is_allin = Mock(return_value=True)
 
         player2 = Mock()
         player2.hole_card = [Card('4h'), Card('5h')]
-        player2.cur_paid_amount = 75
+        player2.paid_amount_of_hand = 75
         player2.is_active = Mock(return_value=True)
         player2.is_allin = Mock(return_value=True)
 
         player3 = Mock()
         player3.hole_card = [Card('Ad'), Card('Ks')]
-        player3.cur_paid_amount = 50
+        player3.paid_amount_of_hand = 50
         player3.is_active = Mock(return_value=True)
         player3.is_allin = Mock(return_value=True)
 
         player4 = Mock()
         player4.hole_card = [Card('7d'), Card('7s')]
-        player4.cur_paid_amount = 25
+        player4.paid_amount_of_hand = 25
         player4.is_active = Mock(return_value=True)
         player4.is_allin = Mock(return_value=True)
 
         player5 = Mock()
         player5.hole_card = [Card('Qs'), Card('4c')]
-        player5.cur_paid_amount = 125
+        player5.paid_amount_of_hand = 125
         player5.is_active = Mock(return_value=True)
         player5.is_allin = Mock(return_value=False)
 

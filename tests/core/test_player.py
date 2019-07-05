@@ -16,7 +16,7 @@ class TestPlayer(unittest.TestCase):
         self.assertEqual(player2.name, 'shark001')
         self.assertEqual(player2.position, Constants.Position.UNKNOWN)
         self.assertEqual(player2.last_action, None)
-        self.assertEqual(player2.cur_paid_amount, 0)
+        self.assertEqual(player2.paid_amount_of_hand, 0)
 
         self.assertEqual(self.player == player2, False)
 
@@ -47,34 +47,58 @@ class TestPlayer(unittest.TestCase):
         self.player.position = Constants.Position.BTN
         self.assertEqual(self.player.is_button(), True)
 
-    def test_stack(self):
-        action = Mock()
-        action.amount = 200
-        self.player.take_action(action)
+    def test_action(self):
+        self.player.take_action(Constants.Action.BET, 10)
 
         self.assertIsNotNone(self.player.last_action)
+        self.assertEqual(self.player.stack, 190)
+        self.assertEqual(self.player.paid_amount_of_hand, 10)
+        self.assertEqual(self.player.paid_amount_of_round, 10)
+        self.assertEqual(self.player.balance, -10)
+        self.assertFalse(self.player.is_allin())
+        self.assertFalse(self.player.is_busted(10))
+
+        self.player.take_action(Constants.Action.CALL, 30)
+        self.assertEqual(self.player.last_action.option, Constants.Action.CALL)
+        self.assertEqual(self.player.stack, 170)
+        self.assertEqual(self.player.paid_amount_of_hand, 30)
+        self.assertEqual(self.player.paid_amount_of_round, 30)
+        self.assertEqual(self.player.balance, -30)
+ 
+        self.player.take_action(Constants.Action.CALL, 200)
+        self.assertEqual(self.player.last_action.option, Constants.Action.CALL)
         self.assertEqual(self.player.stack, 0)
-        self.assertEqual(self.player.cur_paid_amount, 200)
+        self.assertEqual(self.player.paid_amount_of_hand, 200)
+        self.assertEqual(self.player.paid_amount_of_round, 200)
+        self.assertEqual(self.player.balance, -200)
         self.assertTrue(self.player.is_allin())
-        self.assertFalse(self.player.is_busted(20))
-        
-        self.player.award(50)
-        self.assertEqual(self.player.stack, 50)
+        self.assertFalse(self.player.is_busted(10))
+
+        self.player.award(30)
+        self.assertEqual(self.player.stack, 30)
+        self.assertEqual(self.player.balance, -170)
+
+    def test_able_to_continue(self):
+        self.player.take_action(Constants.Action.BET, 200)
+        self.assertEqual(self.player.stack, 0)
+        self.assertFalse(self.player.is_able_to_continue(10))
+
+        self.player.award(100)
+        self.player.take_action(Constants.Action.FOLD, 0)
+        self.assertFalse(self.player.is_able_to_continue(10))
+
+        self.player.take_action(Constants.Action.RAISE, 30)
+        self.assertFalse(self.player.is_able_to_continue(30))
+
+        self.player.position = Constants.Position.BB
+        self.player.take_action(Constants.Action.BLIND, 10)
+        self.assertTrue(self.player.is_able_to_continue(10))
 
     def test_active(self):
-        action = Mock()
-        action.amount = 0
-        action.option = Constants.Action.FOLD
-        action.is_fold = Mock(return_value=True)
-        self.player.take_action(action)
-
+        self.player.take_action(Constants.Action.FOLD, 0)
         self.assertFalse(self.player.is_active())
 
-        action.amount = 100
-        action.option = Constants.Action.RAISE
-        action.is_fold = Mock(return_value=False)
-        self.player.take_action(action)
-
+        self.player.take_action(Constants.Action.RAISE, 100)
         self.assertTrue(self.player.is_active())
 
 

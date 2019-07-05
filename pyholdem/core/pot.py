@@ -45,25 +45,25 @@ class Pot(object):
         return side_pots + [main_pot]
 
     def _create_main_pot(self, players, side_pots):
-        max_payment = max([p.cur_paid_amount for p in players])
-        paid_sum = sum([p.cur_paid_amount for p in players])
+        max_payment = max([p.paid_amount_of_hand for p in players])
+        paid_sum = sum([p.paid_amount_of_hand for p in players])
         def sum_func(sum_, pot): return sum_ + pot['amount']
         sidepots_sum = reduce(sum_func, side_pots, 0)
         return {
             'amount': paid_sum - sidepots_sum,
-            'contributors': [p for p in players if p.cur_paid_amount == max_payment]
+            'contributors': [p for p in players if p.paid_amount_of_hand == max_payment]
         }
 
     def _create_side_pots(self, players):
         allin_payments = sorted(
-            [p.cur_paid_amount for p in players if p.is_allin()])
+            [p.paid_amount_of_hand for p in players if p.is_allin()])
 
         def creator(created, amount): return created + \
             [self._create_side_pot(players, created, amount)]
         return reduce(creator, allin_payments, [])
 
     def _create_side_pot(self, players, created, amount):
-        def calculator(pot, p): return pot + min(amount, p.cur_paid_amount)
+        def calculator(pot, p): return pot + min(amount, p.paid_amount_of_hand)
         sum_total = reduce(calculator, self._table.players, 0)
         def sum_func(sum_, pot): return sum_ + pot['amount']
         sum_known = reduce(sum_func, created, 0)
@@ -75,6 +75,6 @@ class Pot(object):
     def _select_contributors(self, players, amount):
         ret = []
         for p in players:
-            if p.cur_paid_amount >= amount and p.is_active():
+            if p.paid_amount_of_hand >= amount and p.is_active():
                 ret.append(p)
         return ret

@@ -44,9 +44,6 @@ class Dealer(object):
         self._send_game_end(hands_played, players)
 
     def start_new_hand(self, hand):
-        self._table.reset()
-        self._table.shift_button()
-        self._deck.restore()
         self._deck.shuffle()
 
         players = self._table.get_active_players()
@@ -87,7 +84,8 @@ class Dealer(object):
                 break
 
             # ask next player
-            player = self._table.next_player(player)
+            player = self._table.next_player(
+                player, self._round.max_bet_amount)
             options = self._round.options_for_player(player)
 
         # start next round of betting
@@ -97,10 +95,10 @@ class Dealer(object):
     def _apply_action_declare(self, player, declare, allowed_options):
         option = Constants.Action[declare['action']['option'].upper()]
         amount = declare['action']['amount']
-        total = amount + player.cur_paid_amount
+        total = amount + player.paid_amount_of_round
 
         if self._verify_player_action(player, option, amount, allowed_options):
-            return self._round.player_declared_action(player, option, amount=total)
+            return self._round.player_declared_action(player, option, total)
 
     def _deal_hole_card(self, players):
         for p in players:
@@ -132,19 +130,22 @@ class Dealer(object):
             if show_card:
                 self._send_showdown(p, prize[1])
 
+        self._table.hand_reset()
+        self._table.shift_button()
+        self._deck.restore()
+
         self._send_hand_finish(winners)
         self._recorder.serialize(hand_count)
-        self._recorder.clear_history()
 
     def _force_blind_bet(self):
         player = self._table.small_blind()
         self._round.player_declared_action(
-            player, Constants.Action.BLIND, amount=self._blind)
+            player, Constants.Action.BLIND, self._blind)
 
         player = self._table.big_blind()
         amount = min(self._blind * 2, player.stack)
         self._round.player_declared_action(
-            player, Constants.Action.BLIND, amount=amount)
+            player, Constants.Action.BLIND, amount)
 
     def _tapout_busted_players(self):
         busted = self._table.get_busted_players()
@@ -153,13 +154,8 @@ class Dealer(object):
             self._send_player_out(p)
 
     def _verify_player_action(self, player, option, amount, allowed_options):
-        allin = (player.stack == amount)
-        find = None
-        for action in allowed_options:
-            if action.option == option:
-                find = action
-                break
-        if not find:
+        standard = [x for x in allowed_options if x.option == option]
+        if not standard:
             return False
 
         if player.stack < amount:
@@ -169,17 +165,11 @@ class Dealer(object):
             if amount != 0:
                 return False
 
-        if option == Constants.Action.OPEN:
-            if find.amount > amount and not allin:
-                return False
-        if option == Constants.Action.CALL:
-            if find.amount != amount and not allin:
-                return False
-        if option == Constants.Action.RAISE:
-            if (find.amount - find.plus) > amount:
-                return False
-            elif find.amount > amount and not allin:
-                return False
+        # do not need to check stack here, when we gived the options suggestion, the
+        # stack is already considered.
+        if standard[0].amount > amount:
+            return False
+
         return True
 
     def _send_player_in(self, player):

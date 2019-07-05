@@ -29,6 +29,10 @@ class Seat(object):
     def is_empty(self):
         return self._player == None
 
-    def reset(self):
+    def hand_reset(self):
         if self._player:
-            self._player.reset()
+            self._player.hand_reset()
+
+    def round_reset(self):
+        if self._player:
+            self._player.round_reset()

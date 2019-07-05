@@ -28,7 +28,7 @@ class TestTable(unittest.TestCase):
         self.assertFalse(self.table.seat_player(player10))
         self.assertEqual(len(self.table.players), 9)
 
-        self.table.reset()
+        self.table.hand_reset()
         self.assertEqual(len(self.table.players), 9)
 
         self._cleanup()
