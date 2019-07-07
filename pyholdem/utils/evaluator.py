@@ -29,8 +29,7 @@ class Evaluator():
 
         hand = hole_cards + board
         if len(hand) == 5:
-            hand_str = [str(card) for card in hand]
-            return (self._eval_five_cards(hand), hand_str)
+            return (self._eval_five_cards(hand), hand)
         else:
             return self._eval_more_cards(hand)
 
@@ -54,8 +53,7 @@ class Evaluator():
             if result < best:
                 best = result
                 hand = comb
-        hand_str = [str(card) for card in hand]
-        return (best, hand_str)
+        return (best, hand)
 
     def get_hand_rank_class(self, rank):
         """Returns the class of hand given the rank evaluated

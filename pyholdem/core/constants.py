@@ -29,6 +29,7 @@ class Constants():
             return '{0}'.format(self.name).lower()
 
     class Street(Enum):
+        UNKNOWN = 99
         PREFLOP = 0
         FLOP = 1
         TURN = 2

@@ -12,7 +12,7 @@ class TestTable(unittest.TestCase):
 
     def test_basic(self):
         self.assertEqual(self.table.blind, 20)
-        self.assertEqual(len(self.table._seats), 6)
+        self.assertEqual(len(self.table._seats), 9)
         self.assertEqual(len(self.table.players), 0)
         self.assertIsNone(self.table._iterator)
         self.assertEqual(len(self.table.community_cards), 0)
@@ -163,10 +163,10 @@ class TestTable(unittest.TestCase):
         self._cleanup()
 
     def test_next(self):
-        player1 = self._setup_continuable_player('fish01', True)
-        player2 = self._setup_continuable_player('fish02', True)
-        player3 = self._setup_continuable_player('fish03', True)
-        player4 = self._setup_continuable_player('fish04', True)
+        player1 = self._setup_continuable_player('fish01', True) # btn
+        player2 = self._setup_continuable_player('fish02', True) # sb
+        player3 = self._setup_continuable_player('fish03', True) # bb
+        player4 = self._setup_continuable_player('fish04', True) # utg
         self.table.shift_button()
 
         first = self.table.first_player(Constants.Street.PREFLOP)
@@ -190,7 +190,8 @@ class TestTable(unittest.TestCase):
 
         next_one = self.table.next_player(next_one, 100)
         self.assertEqual(next_one, player3)
-
+        next_one.is_able_to_continue = Mock(return_value=False)
+        
         next_one = self.table.next_player(next_one, 100)
         self.assertIsNone(next_one)
 
@@ -209,8 +210,8 @@ class TestTable(unittest.TestCase):
         player.name = name
         player.position = Constants.Position.UNKNOWN
         player.is_able_to_continue = Mock(return_value=continuable)
-        player.is_active = Mock(return_value=True)
         player.is_allin = Mock(return_value=False)
+        player.is_active = Mock(return_value=True)
         self.table.seat_player(player)
         return player
 

@@ -12,13 +12,12 @@ class Deck(object):
         shuffle(self.deck)
 
     def draw(self, n=1):
-        if n == 1:
-            return self.deck.pop(0)
-
         cards = []
-        for _ in range(n):
-            cards.append(self.draw())
-
+        if n == 1:
+            cards.append(self.deck.pop(0))
+        else:
+            for _ in range(n):
+                cards += self.draw()
         return cards
 
     def restore(self):
@@ -28,6 +27,5 @@ class Deck(object):
         deck = list()
         for rank in Card.STR_RANKS:
             for suit in Card.STR_SUIT_TO_INT_SUIT:
-                c = Card(rank + suit)
-                deck.append(c.value)
+                deck.append(Card(rank + suit))
         return deck

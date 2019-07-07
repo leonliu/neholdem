@@ -50,18 +50,17 @@ class TestPot(unittest.TestCase):
         ret = self.pot.distribute_pots()
         prizes = list(ret.values())
         self.assertEqual(prizes[0][0], 270)
-        self.assertEqual(prizes[3][0], 175)
-        self.assertEqual(prizes[5][0], 40)
+        self.assertEqual(prizes[1][0], 175)
+        self.assertEqual(prizes[2][0], 40)
 
     def test_distribute_pots_case2(self):
         self._setup_players_for_case2()
         ret = self.pot.distribute_pots()
         prizes = list(ret.values())
         self.assertEqual(prizes[0][0], 125)
-        self.assertEqual(prizes[1][0], 0)
-        self.assertEqual(prizes[2][0], 100)
-        self.assertEqual(prizes[3][0], 125)
-        self.assertEqual(prizes[4][0], 25)
+        self.assertEqual(prizes[1][0], 100)
+        self.assertEqual(prizes[2][0], 125)
+        self.assertEqual(prizes[3][0], 25)
 
     def test_create_side_pots(self):
         ret = self.pot._create_side_pots(self.table.players)

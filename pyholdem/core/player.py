@@ -16,6 +16,7 @@ class Player(object):
         self._balance = 0
         self.hole_card = []
         self._last_action = None
+        self._active = True
 
     @property
     def paid_amount_of_hand(self):
@@ -33,9 +34,6 @@ class Player(object):
     def last_action(self):
         return self._last_action
 
-    def __eq__(self, other):
-        return self.uuid == other.uuid
-
     def add_hole_card(self, cards):
         if self.hole_card:
             raise ValueError('Hole card already set!')
@@ -47,6 +45,7 @@ class Player(object):
         self.hole_card.clear()
         self.position = Constants.Position.UNKNOWN
         self._last_action = None
+        self._active = True
         self._paid_amount_of_hand = 0
         self._paid_amount_of_round = 0
 
@@ -66,6 +65,9 @@ class Player(object):
         action = Action(self, option, amount, self.stack == 0)
         self._last_action = action
 
+        if option == Constants.Action.FOLD:
+            self._active = False
+
         return action
 
     def is_allin(self):
@@ -74,9 +76,7 @@ class Player(object):
     def is_active(self):
         """Checks if player is active (not folded) or not. 
         """
-        if self._last_action and self._last_action.is_fold():
-            return False
-        return True
+        return self._active
 
     def is_smallblind(self):
         return self.position == Constants.Position.SB
@@ -118,10 +118,15 @@ class Player(object):
         if not self.is_active():
             return False
 
-        if self.last_action and self.last_action.amount == bet_amount:
-            if not (self.position == Constants.Position.BB and self.last_action.is_force_blind()):
+        if self.matched_the_bet(bet_amount):
+            if not (self.is_bigblind() and self.last_action.is_force_blind()):
                 return False
         return True
+
+    def matched_the_bet(self, bet_amount):
+        if self._last_action and self._last_action.amount == bet_amount:
+            return True
+        return False
 
     def serialize(self):
         return SchemaPlayer().dump(self)

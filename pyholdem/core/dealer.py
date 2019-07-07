@@ -1,6 +1,5 @@
 from pyholdem.core.round import Round
 from pyholdem.core.recorder import Recorder
-from pyholdem.core.action import Action
 from pyholdem.core.constants import Constants
 from pyholdem.core.pot import Pot
 from pyholdem.core.deck import Deck
@@ -17,6 +16,14 @@ class Dealer(object):
         self._router = MessageRouter()
         self._pot = Pot(self._table)
         self._deck = Deck()
+
+    @property
+    def round(self):
+        return self._round
+
+    @property
+    def router(self):
+        return self._router
 
     def register_player(self, player, impl):
         self._router.subscribe(player.uuid, impl)
@@ -43,62 +50,70 @@ class Dealer(object):
 
         self._send_game_end(hands_played, players)
 
-    def start_new_hand(self, hand):
+    def start_new_hand(self, hand_num):
         self._deck.shuffle()
+        self._table.shift_button()
 
         players = self._table.get_active_players()
         self._send_hand_start(players)
-
+        self._round = Round(Constants.Street.PREFLOP,
+                            self._blind, self._table, self._recorder)
+        self._force_blind_bet(self._round)
         self._deal_hole_card(players)
-        self._force_blind_bet()
 
-        self.start_new_round(hand, Constants.Street.PREFLOP)
+        (move_on, show_card) = self.start_new_round(self._round)
+        while move_on:
+            next_street = Constants.Street(self._round.street.value + 1)
+            self._round = Round(next_street, self._blind, self._table, self._recorder)
+            (move_on, show_card) = self.start_new_round(self._round)
 
-    def start_new_round(self, hand_count, street):
-        if street == Constants.Street.SHOWDOWN:
-            self._end_hand(hand_count, show_card=True)
-            return
+        self._end_hand(hand_num, show_card)
 
-        self._round = Round(street, self._blind, self._table, self._recorder)
-        self._deal_community_card(street)
+    def start_new_round(self, bet_round):
+        if bet_round.street == Constants.Street.SHOWDOWN:
+            # this is showdown
+            return (False, True)
 
-        player = self._table.first_player()
-        options = self._round.options_for_player(player)
+        cards = self._deal_community_card(bet_round.street)
+        self._send_round_start(bet_round.street, cards)
+
+        player = self._table.first_player(bet_round.street)
+        options = bet_round.options_for_player(player)
 
         while player and options:
             resp = self._send_action_request(player, options)
             if not resp:
                 continue
 
-            action = self._apply_action_declare(player, resp, options)
+            action = self._apply_action_declare(
+                bet_round, player, resp, options)
             if not action:
                 continue
 
             # successfully apply the action, notify other players
             self._send_notify_action(player, action)
 
-            if self._round.is_all_folded_but_one():
-                self._end_hand(hand_count, show_card=False)
-                break
-            elif self._round.is_everyone_allin():
+            if bet_round.is_all_folded_but_one():
+                return (False, False)
+
+            if bet_round.is_everyone_allin():
                 break
 
             # ask next player
-            player = self._table.next_player(
-                player, self._round.max_bet_amount)
-            options = self._round.options_for_player(player)
+            player = self._table.next_player(player, bet_round.max_bet_amount)
+            options = bet_round.options_for_player(player)
 
-        # start next round of betting
-        self._round.close()
-        self.start_new_round(hand_count, Constants.Street(street.value + 1))
+        # next round of betting
+        bet_round.close()
+        return (True, False)
 
-    def _apply_action_declare(self, player, declare, allowed_options):
-        option = Constants.Action[declare['action']['option'].upper()]
-        amount = declare['action']['amount']
+    def _apply_action_declare(self, bet_round, player, declare, allowed_options):
+        option = Constants.Action[declare['action'].upper()]
+        amount = declare['amount']
         total = amount + player.paid_amount_of_round
 
         if self._verify_player_action(player, option, amount, allowed_options):
-            return self._round.player_declared_action(player, option, total)
+            return bet_round.player_declared_action(player, option, total)
 
     def _deal_hole_card(self, players):
         for p in players:
@@ -110,13 +125,15 @@ class Dealer(object):
         num_of_cards = 0
         if street == Constants.Street.FLOP:
             num_of_cards = 3
-        elif street in (Constants.Street.TURN, street == Constants.Street.RIVER):
+        elif street in (Constants.Street.TURN, Constants.Street.RIVER):
             num_of_cards = 1
 
+        cards = []
         if num_of_cards > 0:
             cards = self._deck.draw(num_of_cards)
             self._table.add_community_card(cards)
-            self._send_round_start(street, cards)
+
+        return cards
 
     def _end_hand(self, hand_count, show_card=False):
         prize_map = self._pot.distribute_pots()
@@ -131,21 +148,19 @@ class Dealer(object):
                 self._send_showdown(p, prize[1])
 
         self._table.hand_reset()
-        self._table.shift_button()
         self._deck.restore()
 
         self._send_hand_finish(winners)
         self._recorder.serialize(hand_count)
 
-    def _force_blind_bet(self):
+    def _force_blind_bet(self, preflop):
         player = self._table.small_blind()
-        self._round.player_declared_action(
+        preflop.player_declared_action(
             player, Constants.Action.BLIND, self._blind)
 
         player = self._table.big_blind()
         amount = min(self._blind * 2, player.stack)
-        self._round.player_declared_action(
-            player, Constants.Action.BLIND, amount)
+        preflop.player_declared_action(player, Constants.Action.BLIND, amount)
 
     def _tapout_busted_players(self):
         busted = self._table.get_busted_players()
@@ -207,7 +222,7 @@ class Dealer(object):
 
     def _send_showdown(self, player, hand):
         cards = player.hole_card + self._table.community_cards
-        hand_cards = [c for c in cards if c.value in hand]
+        hand_cards = [c for c in cards if c in hand]
         c_list = [player.hole_card, self._table.community_cards, hand_cards]
 
         msg = Message.create_message(

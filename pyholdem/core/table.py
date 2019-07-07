@@ -236,10 +236,10 @@ class Table(object):
 
     def next_player(self, current, bet_amount):
         next_one = None
-        while not next_one and next_one != current:
-            next_one = next(self._iterator)
-            if not next_one.is_able_to_continue(bet_amount):
-                next_one = None
+        while not next_one:
+            player = next(self._iterator)
+            if player == current or player.is_able_to_continue(bet_amount):
+                next_one = player
 
         if next_one == current:
             next_one = None

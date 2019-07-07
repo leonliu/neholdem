@@ -1,0 +1,206 @@
+import unittest
+from unittest.mock import Mock
+from pyholdem.core.dealer import Dealer
+from pyholdem.core.player import Player
+from pyholdem.core.table import Table
+from pyholdem.core.action import Action
+from pyholdem.core.constants import Constants
+from pyholdem.core.card import Card
+from pyholdem.utils.message import MessageRouter
+
+
+class TestDealer(unittest.TestCase):
+    def setUp(self):
+        self.table = Table(5, 4)
+        self.btn = Player(200, 'btn')
+        self.table.seat_player(self.btn)
+        self.sb = Player(200, 'sb')
+        self.table.seat_player(self.sb)
+        self.bb = Player(200, 'bb')
+        self.table.seat_player(self.bb)
+        self.utg = Player(200, 'utg')
+        self.table.seat_player(self.utg)
+        
+        self.dealer = Dealer(self.table, 5)
+
+    def test_messages(self):
+        self.dealer._router = Mock(spec=MessageRouter)
+
+        def check_player_in(msg, _):
+            self.assertEqual(msg.code, Constants.MsgType.PLAYER_IN)
+
+        self.dealer.router.send_message.side_effect = check_player_in
+        self.dealer._send_player_in(self.sb)
+        self.dealer._send_player_in(self.bb)
+        self.dealer._send_player_in(self.utg)
+        self.dealer._send_player_in(self.btn)
+
+        def check_game_start(msg):
+            self.assertEqual(msg.code, Constants.MsgType.GAME_START)
+
+        self.dealer.router.send_message.side_effect = check_game_start
+        self.dealer._send_game_start([self.sb, self.bb, self.utg, self.btn])
+
+        def check_hand_start(msg):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.HAND_START)
+
+        self.dealer.router.send_message.side_effect = check_hand_start
+        self.dealer._send_hand_start([self.sb, self.bb, self.utg, self.btn])
+
+        def check_deal_hole_card(msg, _):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.DEAL_HOLECARD)
+
+        self.dealer.router.send_message.side_effect = check_deal_hole_card
+        self.dealer._send_hole_card_dealed(self.sb, [Card('5s'), Card('6s')])
+
+        def check_round_start(msg):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.ROUND_START)
+
+        self.dealer.router.send_message.side_effect = check_round_start
+        self.dealer._send_round_start(Constants.Street.PREFLOP, [])
+        self.dealer._send_round_start(Constants.Street.FLOP, [
+                                      Card('5d'), Card('Tc'), Card('Kh')])
+
+        def check_ask_action(msg, _):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.ASK_ACTION)
+
+        self.dealer.router.send_message.side_effect = check_ask_action
+        options = [
+            Action(self.utg, Constants.Action.FOLD),
+            Action(self.utg, Constants.Action.CALL, 10),
+            Action(self.utg, Constants.Action.RAISE, 20)
+        ]
+        self.dealer._send_action_request(self.utg, options)
+
+        def check_notify_action(msg):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.NOTIFY_ACTION)
+
+        self.dealer.router.send_message.side_effect = check_notify_action
+        self.dealer._send_notify_action(
+            self.utg, Action(self.utg, Constants.Action.CALL, 10))
+
+        def check_show_down(msg):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.SHOW_DOWN)
+
+        self.sb.add_hole_card([Card('5s'), Card('6s')])
+        self.table.add_community_card([Card('5d'), Card('Tc'), Card('Kh')])
+        self.table.add_community_card([Card('5c')])
+        self.table.add_community_card([Card('8s')])
+        self.dealer.router.send_message.side_effect = check_show_down
+        hand = [Card('Tc'), Card('Kh'), Card('5s'), Card('5d'), Card('5c')]
+        self.dealer._send_showdown(self.sb, hand)
+
+        def check_hand_finish(msg):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.HAND_FINISH)
+
+        self.dealer.router.send_message.side_effect = check_hand_finish
+        winners = [
+            {
+                'name': 'sb',
+                'prize': 30
+            },
+            {
+                'name': 'btn',
+                'prize': 20
+            }
+        ]
+        self.dealer._send_hand_finish(winners)
+
+        def check_player_out(msg, _):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.PLAYER_OUT)
+
+        self.dealer.router.send_message.side_effect = check_player_out
+        self.dealer._send_player_out(self.bb)
+
+        def check_error_notify(msg, _):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.ERROR)
+
+        self.dealer.router.send_message.side_effect = check_error_notify
+        self.dealer._send_error_notification(self.btn, 502, 'invalid bet')
+
+        def check_game_end(msg):
+            # msg.display()
+            self.assertEqual(msg.code, Constants.MsgType.GAME_CLOSE)
+
+        self.dealer.router.send_message.side_effect = check_game_end
+        self.dealer._send_game_end(999, [self.sb, self.utg, self.btn])
+
+    def test_hand(self):
+        def mock_action_resp(msg, player_id=0):
+            msg.display()
+             
+            if msg.code != Constants.MsgType.ASK_ACTION:
+                return
+
+            if self.dealer.round.street == Constants.Street.PREFLOP:
+                if player_id == self.utg.uuid:
+                    return {
+                        'action': 'call',
+                        'amount': 10
+                    }
+                if player_id == self.btn.uuid:
+                    return {
+                        'action': 'call',
+                        'amount': 10
+                    }
+                if player_id == self.sb.uuid:
+                    return {
+                        'action': 'fold',
+                        'amount': 0
+                    }
+                if player_id == self.bb.uuid:
+                    return {
+                        'action': 'check',
+                        'amount': 0
+                    }
+            elif self.dealer.round.street == Constants.Street.FLOP:
+                if player_id == self.bb.uuid:
+                    return {
+                        'action': 'bet',
+                        'amount': 20
+                    }
+                if player_id == self.utg.uuid:
+                    return {
+                        'action': 'call',
+                        'amount': 20
+                    }
+                if player_id == self.btn.uuid:
+                    return {
+                        'action': 'fold',
+                        'amount': 0
+                    }
+            elif self.dealer.round.street == Constants.Street.TURN:
+                if player_id == self.bb.uuid:
+                    return {
+                        'action': 'check',
+                        'amount': 0
+                    }
+                if player_id == self.utg.uuid:
+                    return {
+                        'action': 'check',
+                        'amount': 0
+                    }
+            elif self.dealer.round.street == Constants.Street.RIVER:
+                if player_id == self.bb.uuid:
+                    return {
+                        'action': 'check',
+                        'amount': 0
+                    }
+                if player_id == self.utg.uuid:
+                    return {
+                        'action': 'check',
+                        'amount': 0
+                    }
+
+        self.dealer.router.send_message = Mock()
+        self.dealer.router.send_message.side_effect = mock_action_resp
+        self.dealer.start_new_hand(101)

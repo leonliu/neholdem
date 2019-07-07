@@ -10,16 +10,6 @@ class TestPlayer(unittest.TestCase):
     def setUp(self):
         self.player = Player(200, 'shark001')
 
-    def test_eq(self):
-        player2 = Player(200, 'shark001')
-        self.assertEqual(player2.stack, 200)
-        self.assertEqual(player2.name, 'shark001')
-        self.assertEqual(player2.position, Constants.Position.UNKNOWN)
-        self.assertEqual(player2.last_action, None)
-        self.assertEqual(player2.paid_amount_of_hand, 0)
-
-        self.assertEqual(self.player == player2, False)
-
     def test_add_hole_card(self):
         cards = [Card('5s'), Card('5d')]
         self.player.add_hole_card(cards)
@@ -87,6 +77,8 @@ class TestPlayer(unittest.TestCase):
         self.player.take_action(Constants.Action.FOLD, 0)
         self.assertFalse(self.player.is_able_to_continue(10))
 
+        self.player.hand_reset()
+
         self.player.take_action(Constants.Action.RAISE, 30)
         self.assertFalse(self.player.is_able_to_continue(30))
 
@@ -97,6 +89,8 @@ class TestPlayer(unittest.TestCase):
     def test_active(self):
         self.player.take_action(Constants.Action.FOLD, 0)
         self.assertFalse(self.player.is_active())
+
+        self.player.hand_reset()
 
         self.player.take_action(Constants.Action.RAISE, 100)
         self.assertTrue(self.player.is_active())

@@ -1,6 +1,6 @@
 from marshmallow import Schema, fields, ValidationError
 from pyholdem.core.constants import Constants
-import schemas
+import pyholdem.utils.schemas as schemas
 
 
 class Message(object):
@@ -8,6 +8,10 @@ class Message(object):
     def __init__(self, code, data):
         self.code = code
         self.data = data
+
+    def display(self):
+        print(f'{self.code.name}')
+        print(f'{self.data}')
 
     @classmethod
     def create_message(cls, code, *args, **kwargs):
@@ -45,7 +49,7 @@ class Message(object):
         schema = schemas.SchemaPlayer(many=True)
         data = {
             'blind': small_blind,
-            'players': schema.dump(players)
+            'players': schema.dump(players).data
         }
         return cls(Constants.MsgType.GAME_START, data)
 
@@ -54,7 +58,7 @@ class Message(object):
         schema = schemas.SchemaPlayer(many=True)
         data = {
             'hands_played': hands_played,
-            'players': schema.dump(players)
+            'players': schema.dump(players).data
         }
         return cls(Constants.MsgType.GAME_CLOSE, data)
 
@@ -62,7 +66,7 @@ class Message(object):
     def _create_hand_start(cls, players):
         schema = schemas.SchemaPlayer(many=True)
         data = {
-            'players': schema.dump(players)
+            'players': schema.dump(players).data
         }
         return cls(Constants.MsgType.HAND_START, data)
 
@@ -70,7 +74,7 @@ class Message(object):
     def _create_hand_finish(cls, winners):
         schema = schemas.SchemaWinner(many=True)
         data = {
-            'winners': schema.dump(winners)
+            'winners': schema.dump(winners).data
         }
         return cls(Constants.MsgType.HAND_FINISH, data)
 
@@ -79,7 +83,7 @@ class Message(object):
         schema = schemas.SchemaCard(many=True)
         data = {
             'name': name,
-            'community_cards': schema.dump(community_cards)
+            'community_cards': schema.dump(community_cards).data
         }
         return cls(Constants.MsgType.ROUND_START, data)
 
@@ -88,7 +92,7 @@ class Message(object):
         schema = schemas.SchemaAction()
         data = {
             'player_name': player_name,
-            'action': schema.dump(action)
+            'action': schema.dump(action).data
         }
         return cls(Constants.MsgType.NOTIFY_ACTION, data)
 
@@ -97,18 +101,18 @@ class Message(object):
         schema = schemas.SchemaCard(many=True)
         data = {
             'player_name': player_name,
-            'hole': schema.dump(cards[0]),
-            'community': schema.dump(cards[1]),
-            'hand': schema.dump(cards[2])
+            'hole': schema.dump(cards[0]).data,
+            'community': schema.dump(cards[1]).data,
+            'hand': schema.dump(cards[2]).data
         }
         return cls(Constants.MsgType.SHOW_DOWN, data)
 
     @classmethod
-    def _create_player_in(cls, uuid, player):
+    def _create_player_in(cls, player):
         schema = schemas.SchemaPlayer()
         data = {
-            'uuid': uuid,
-            'player': schema.dump(player)
+            'uuid': player.uuid,
+            'player': schema.dump(player).data
         }
         return cls(Constants.MsgType.PLAYER_IN, data)
 
@@ -117,13 +121,14 @@ class Message(object):
         schema = schemas.SchemaCard(many=True)
         data = {
             'uuid': uuid,
-            'cards': schema.dump(cards)
+            'cards': schema.dump(cards).data
         }
         return cls(Constants.MsgType.DEAL_HOLECARD, data)
 
     @classmethod
-    def _create_error(cls, err_code, err_msg):
+    def _create_error(cls, uuid, err_code, err_msg):
         data = {
+            'uuid': uuid,
             'error_code': err_code,
             'error_message': err_msg
         }
@@ -134,7 +139,7 @@ class Message(object):
         schema = schemas.SchemaPlayer()
         data = {
             'uuid': uuid,
-            'player': schema.dump(player)
+            'player': schema.dump(player).data
         }
         return cls(Constants.MsgType.PLAYER_OUT, data)
 
@@ -143,16 +148,16 @@ class Message(object):
         schema = schemas.SchemaAction(many=True)
         data = {
             'uuid': uuid,
-            'options': schema.dump(action_options)
+            'options': schema.dump(action_options).data
         }
         return cls(Constants.MsgType.ASK_ACTION, data)
 
     @classmethod
-    def _create_declare_action(cls, uuid, action):
-        schema = schemas.SchemaAction()
+    def _create_declare_action(cls, uuid, action, amount):
         data = {
             'uuid': uuid,
-            'action': schema.dump(action)
+            'action': action,
+            'amount': amount
         }
         return cls(Constants.MsgType.DECLARE_ACTION, data)
 

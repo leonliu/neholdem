@@ -40,10 +40,10 @@ class Round(object):
         self._blind = blind
         self._recorder = recorder
         self._table = table
-        self._open_bet_amount = 0
+        self._min_raise_required = self._blind * 2
         self._max_bet_amount = 0
         self._max_raised_amount = 0
-        self._pseudo_raise_amount = 0
+        self._pseudo_raises = list()
 
     def blind_size(self):
         return self._blind
@@ -65,8 +65,8 @@ class Round(object):
         return self._max_raised_amount
 
     @property
-    def pseudo_raise_amount(self):
-        return self._pseudo_raise_amount
+    def min_raise_required(self):
+        return self._min_raise_required
 
     def is_all_folded_but_one(self):
         """All players except one have folded.
@@ -120,39 +120,25 @@ class Round(object):
         Returns:
             [Action] -- created Action instance
         """
-        if option == Constants.Action.BET:
-            self._open_bet_amount = amount
+        if option == Constants.Action.BET and self._min_raise_required < amount:
+            self._min_raise_required = amount
 
         if option == Constants.Action.RAISE:
             raised_amount = amount - self._max_bet_amount
-            if self._max_raised_amount == 0:
-                mini_raise_required = self._blind * 2
-                if mini_raise_required < self._open_bet_amount:
-                    mini_raise_required = self._open_bet_amount
 
-                if raised_amount < mini_raise_required:
-                    self._pseudo_raise_amount += raised_amount
-                else:
-                    self._max_raised_amount = raised_amount
-
-                if self._pseudo_raise_amount >= mini_raise_required:
-                    self._max_raised_amount = self._pseudo_raise_amount
-                    self._pseudo_raise_amount = 0
-            elif raised_amount < self._max_raised_amount:
-                self._pseudo_raise_amount += raised_amount
-                
-                if self._pseudo_raise_amount >= self._max_raised_amount:
-                    self. 
-            else:
+            if raised_amount >= max(self._max_raised_amount, self._min_raise_required):
+                # player makes valid raise, update raise amount record
+                # and clear pseudo raises record
                 self._max_raised_amount = raised_amount
+                self._pseudo_raises.clear()
+            else:
+                # player makes insufficient raise (all-in)
+                self._pseudo_raises.append(raised_amount)
 
-            if self._max_raised_amount == 0:
-                if self._pseudo_raise_amount >= self._blind * 2:
-                    self._max_raised_amount = self._pseudo_raise_amount
-                    self._pseudo_raise_amount = 0
-            elif self._pseudo_raise_amount > self._max_raised_amount:
-                self._max_raised_amount = self._pseudo_raise_amount
-                self._pseudo_raise_amount = 0
+            # checks if the combination of pseudo raises composes a valid raise
+            pseudo_combo = sum(self._pseudo_raises)
+            if pseudo_combo >= max(self._max_raised_amount, self._min_raise_required):
+                self._max_raised_amount = pseudo_combo
 
         if amount > self._max_bet_amount:
             self._max_bet_amount = amount
@@ -168,6 +154,9 @@ class Round(object):
         """Proposes the action options for player. Note that forced blind bets are
         not listed.
         """
+        if not player:
+            return None
+
         options = list()
         if self._can_player_fold(player):
             action = Action(player, Constants.Action.FOLD)
@@ -201,6 +190,13 @@ class Round(object):
         if player.is_allin():
             # player has all-in
             return False
+
+        # in preflop, no one raises the big blind, big blind can raise or check
+        if player.is_bigblind() and self._street == Constants.Street.PREFLOP:
+            if player.last_action and player.last_action.is_force_blind():
+                if player.matched_the_bet(self._max_bet_amount):
+                    return False
+
         return True
 
     def _can_player_open_bet(self, player):
@@ -227,7 +223,7 @@ class Round(object):
         # when we ask next player on the table, whether the player has matched
         # the bet, or folded, or all-in is checked. Anyway we make double check
         # here.
-        if player.last_action and player.last_action.amount == self._max_bet_amount:
+        if player.matched_the_bet(self._max_bet_amount):
             # player has already match the bet
             return (False, 0)
 
@@ -249,13 +245,7 @@ class Round(object):
             return (False, 0)
 
         # raise amount is at least big blind or the open bet amount
-        raise_amount = self._max_raised_amount
-        if raise_amount == 0:
-            if self._open_bet_amount < self._blind * 2:
-                raise_amount = self._blind * 2
-            else:
-                raise_amount = self._open_bet_amount
-
+        raise_amount = max(self._max_raised_amount, self._min_raise_required)
         to_paid = self._max_bet_amount + raise_amount - player.paid_amount_of_round
         return (True, min(to_paid, player.stack))
 
@@ -272,17 +262,17 @@ class Round(object):
         # when we ask next player on the table, whether the player has matched
         # the bet, or folded, or all-in is checked. Anyway we make double check
         # here.
-        if player.last_action and player.last_action.amount == self._max_bet_amount:
+        if player.matched_the_bet(self._max_bet_amount):
             # player has already match the bet
-            return
+            return (False, 0)
 
         if player.is_allin():
             # player has made all-in
-            return
+            return (False, 0)
 
         if not player.is_active():
             # player has folded
-            return
+            return (False, 0)
 
         if self._max_bet_amount < self._blind * 2 and self._street == Constants.Street.PREFLOP:
             # at preflop, big blind is the force call size
@@ -298,6 +288,12 @@ class Round(object):
           * players before him folds
           * players before him checks
         """
+        # in preflop, no one raises the big blind, big blind can raise or check
+        if player.is_bigblind() and self._street == Constants.Street.PREFLOP:
+            if player.last_action and player.last_action.is_force_blind():
+                if player.matched_the_bet(self._max_bet_amount):
+                    return True
+
         if player.last_action:
             # player has taken certain action, can not check
             return False

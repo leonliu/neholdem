@@ -1,4 +1,5 @@
 from functools import reduce
+from collections import defaultdict
 from pyholdem.utils.evaluator import Evaluator
 
 
@@ -17,17 +18,17 @@ class Pot(object):
               ...
           }
         """
-        prize_map = {}
-        for p in self._table.players:
-            prize_map.update({p: [0, None]})
-
+        prize_map = defaultdict(list)
         pots = self._create_pots()
         for pot in pots:
             winners = self._decide_winners_for_pot(pot)
             prize = int(pot['amount'] / len(winners))
             for w, _, h in winners:
-                prize_map[w][0] += prize
-                prize_map[w][1] = h
+                if not prize_map[w]:
+                    prize_map[w] += [prize, h]
+                else:
+                    prize_map[w][0] += prize
+                    prize_map[w][1] = h
         return prize_map
 
     def _decide_winners_for_pot(self, pot):
