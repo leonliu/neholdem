@@ -63,6 +63,7 @@ class Dealer(object):
 
         (move_on, show_card) = self.start_new_round(self._round)
         while move_on:
+            self._round.close()
             next_street = Constants.Street(self._round.street.value + 1)
             self._round = Round(next_street, self._blind, self._table, self._recorder)
             (move_on, show_card) = self.start_new_round(self._round)
@@ -78,6 +79,9 @@ class Dealer(object):
         self._send_round_start(bet_round.street, cards)
 
         player = self._table.first_player(bet_round.street)
+        if not player:
+            return (False, False)
+
         options = bet_round.options_for_player(player)
 
         while player and options:
@@ -103,8 +107,7 @@ class Dealer(object):
             player = self._table.next_player(player, bet_round.max_bet_amount)
             options = bet_round.options_for_player(player)
 
-        # next round of betting
-        bet_round.close()
+        # move on to next round of betting
         return (True, False)
 
     def _apply_action_declare(self, bet_round, player, declare, allowed_options):

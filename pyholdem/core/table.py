@@ -90,6 +90,10 @@ class Table(object):
     def players(self):
         return self._players
 
+    @property
+    def seats(self):
+        return self._seats[::]
+
     def set_dealer(self, dealer):
         self._dealer = weakref.proxy(dealer)
 
@@ -198,12 +202,8 @@ class Table(object):
         Arguments:
             street {Constants.Street} -- street of deal
         """
-        num_playables = 0
-        for player in self._players:
-            if player.is_active() and not player.is_allin():
-                num_playables += 1
-
-        if num_playables < 2:
+        playables = list(filter(lambda x: x.is_able_to_continue(0), self._players))
+        if len(playables) < 2:
             return None
 
         # reset the cyclic iterator
@@ -217,24 +217,26 @@ class Table(object):
                 first = next(self._iterator)  # button
             else:
                 first = next(self._iterator)
-                if first.is_allin() or not first.is_active():
-                    first = None
-                btn = self._players[1]
-                if btn.is_allin() or not btn.is_active():
-                    first = None
         elif street == Constants.Street.PREFLOP:
             for _ in range(3):
                 first = next(self._iterator)  # UTG
         else:
-            iter_cnt = 0
-            while not first and iter_cnt < num_of_players:
-                first = next(self._iterator)
-                iter_cnt += 1
-                if first.is_allin() or not first.is_active():
-                    first = None
+            first = next(self._iterator)
+            if not first.is_able_to_continue(0):
+                first = self.next_player(first, 0)
         return first
 
     def next_player(self, current, bet_amount):
+        """Gets the next player in betting order. The player shall be able to
+        bet, e.g. not folded or all-in.
+        
+        Arguments:
+            current {Player} -- current player on bet
+            bet_amount {int} -- the max bet amount made so far
+        
+        Returns:
+            Player -- the next player to declare action
+        """
         next_one = None
         while not next_one:
             player = next(self._iterator)
@@ -250,26 +252,15 @@ class Table(object):
         hand (not folded). The returned players are arranged in betting order and
         the button position player is always the last one.
         """
-        players = []
-        for p in self._players:
-            if p.is_active():
-                players.append(p)
-        return players
+        return list(filter(lambda x: x.is_active(), self._players))
 
     def get_players_with_stack(self):
         """Gets players who has enough stack to play.
         """
-        players = []
-        for p in self._players:
-            if not p.is_busted(self._blind):
-                players.append(p)
-        return players
+        return list(filter(lambda x: not x.is_busted(self._blind), self._players))
 
     def get_busted_players(self):
         """Get players that are short of money to continue playing.
         """
-        players = []
-        for p in self._players:
-            if p.is_busted(self._blind):
-                players.append(p)
-        return players
+        return list(filter(lambda x: x.is_busted(self._blind), self._players))
+

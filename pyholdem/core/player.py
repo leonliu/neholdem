@@ -57,7 +57,7 @@ class Player(object):
         self.stack += amount
         self._balance += amount
 
-    def take_action(self, option, amount):
+    def take_action(self, option, amount=0):
         self.stack -= (amount - self._paid_amount_of_round)
         self._balance -= (amount - self._paid_amount_of_round)
         self._paid_amount_of_hand += (amount - self._paid_amount_of_round)
@@ -71,7 +71,7 @@ class Player(object):
         return action
 
     def is_allin(self):
-        return self._last_action and self.stack == 0
+        return self._paid_amount_of_hand > 0 and self.stack == 0
 
     def is_active(self):
         """Checks if player is active (not folded) or not. 
@@ -94,7 +94,7 @@ class Player(object):
         Arguments:
             min_stack {int} -- the minimal amount of stack required
         """
-        return not self._last_action and self.stack < min_stack
+        return self._paid_amount_of_hand == 0 and self.stack < min_stack
 
     def is_able_to_continue(self, bet_amount):
         """Gives if player can continue betting on current round. A player is

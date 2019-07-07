@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import Mock
 from pyholdem.core.recorder import Recorder
 from pyholdem.core.constants import Constants
+from pyholdem.core.player import Player
 
 
 class TestRecorder(unittest.TestCase):
@@ -11,47 +12,39 @@ class TestRecorder(unittest.TestCase):
     def test_add_record(self):
         self.recorder.add_action_record(Mock(), Constants.Street.PREFLOP)
         self.recorder.add_action_record(Mock(), Constants.Street.PREFLOP)
-        self.assertEqual(len(self.recorder.hand_history[Constants.Street.PREFLOP]), 2)
+        self.assertEqual(
+            len(self.recorder.hand_history[Constants.Street.PREFLOP]), 2)
 
     def test_get_player_history(self):
-        action1 = Mock()
-        action1.player = Mock()
-        action1.player.player_id = 1
-        action1.amount = 10
-        action1.name = Mock(return_value='bet')
+        player1 = Player(200, 'sb')
+        player2 = Player(200, 'bb')
+        player3 = Player(200, 'btn')
+
+        action1 = player1.take_action(Constants.Action.BLIND, 10)
         self.recorder.add_action_record(action1, Constants.Street.PREFLOP)
 
-        action2 = Mock()
-        action2.player = Mock()
-        action2.player.player_id = 2
-        action2.amount = 10
-        action2.name = Mock(return_value='call')
+        action2 = player2.take_action(Constants.Action.BLIND, 20)
         self.recorder.add_action_record(action2, Constants.Street.PREFLOP)
 
-        action3 = Mock()
-        action3.player = Mock()
-        action3.player.player_id = 3
-        action3.amount = 10
-        action3.name = Mock(return_value='call')
+        action3 = player3.take_action(Constants.Action.CALL, 20)
         self.recorder.add_action_record(action3, Constants.Street.PREFLOP)
 
-        action4 = Mock()
-        action4.player = Mock()
-        action4.player.player_id = 1
-        action4.amount = 10
-        action4.name = Mock(return_value='bet')
-        self.recorder.add_action_record(action4, Constants.Street.FLOP)
+        action4 = player1.take_action(Constants.Action.CALL, 20)
+        self.recorder.add_action_record(action4, Constants.Street.PREFLOP)
 
-        action5 = Mock()
-        action5.player = Mock()
-        action5.player.player_id = 2
-        action5.amount = 0
-        action5.name = Mock(return_value='fold')
-        self.recorder.add_action_record(action5, Constants.Street.FLOP)
+        action5 = player2.take_action(Constants.Action.CHECK)
+        self.recorder.add_action_record(action5, Constants.Street.PREFLOP)
 
-        record = self.recorder.get_player_action_history(1)
+        action6 = player1.take_action(Constants.Action.BET, 20)
+        self.recorder.add_action_record(action6, Constants.Street.FLOP)
+
+        action7 = player2.take_action(Constants.Action.FOLD)
+        self.recorder.add_action_record(action7, Constants.Street.FLOP)
+
+        action8 = player3.take_action(Constants.Action.CALL)
+        self.recorder.add_action_record(action8, Constants.Street.FLOP)
+
+        record = self.recorder.get_player_action_history(player1.uuid)
         self.assertEqual(len(record), 2)
-
-
-if __name__ == '__main__':
-    unittest.main()
+        self.assertEqual(len(record['preflop']), 2)
+        self.assertEqual(len(record['flop']), 1)

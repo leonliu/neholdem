@@ -39,11 +39,8 @@ class Recorder():
         """
         history = {}
         for street in self._hand_history:
-            actions = list(filter(lambda x: x.player.player_id ==
-                                  player_id, self._hand_history[street]))
-            records = list()
-            for action in actions:
-                records.append([action.name(), action.amount])
+            actions = list(filter(lambda x: x.player.uuid == player_id, self._hand_history[street]))
+            records = [(x.name(), x.amount) for x in actions]
             history[str(street)] = records
 
         return history
