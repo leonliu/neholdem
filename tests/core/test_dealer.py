@@ -4,7 +4,7 @@ from pyholdem.core.dealer import Dealer
 from pyholdem.core.player import Player
 from pyholdem.core.table import Table
 from pyholdem.core.action import Action
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 from pyholdem.core.card import Card
 from pyholdem.utils.message import MessageRouter
 

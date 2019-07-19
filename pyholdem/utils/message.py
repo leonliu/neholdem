@@ -1,5 +1,5 @@
 from marshmallow import Schema, fields, ValidationError
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 import pyholdem.utils.schemas as schemas
 
 

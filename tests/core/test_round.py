@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import Mock
 from pyholdem.core.round import Round
 from pyholdem.core.action import Action
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 from pyholdem.core.player import Player
 
 

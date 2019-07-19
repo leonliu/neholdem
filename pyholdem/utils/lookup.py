@@ -33,18 +33,6 @@ class LookupTable():
     MAX_RANGE_ONE_PAIR = 6185
     MAX_RANGE_HIGH_CARD = 7462
 
-    MAX_RANGE_TO_RANK_CLASS = {
-        MAX_RANGE_STRAIGHT_FLUSH: 1,
-        MAX_RANGE_FOUR_OF_A_KIND: 2,
-        MAX_RANGE_FULL_HOUSE: 3,
-        MAX_RANGE_FLUSH: 4,
-        MAX_RANGE_STRAIGHT: 5,
-        MAX_RANGE_THREE_OF_A_KIND: 6,
-        MAX_RANGE_TWO_PAIR: 7,
-        MAX_RANGE_ONE_PAIR: 8,
-        MAX_RANGE_HIGH_CARD: 9
-    }
-
     RANK_CLASS_TO_STRING = {
         1: 'Straight Flush',
         2: 'Four of a Kind',
@@ -216,10 +204,10 @@ class LookupTable():
             bits {integer} -- bits pattern
         """
         t = (bits | (bits - 1)) + 1
-        next = t | ((((t & -t) // (bits & -bits)) >> 1) - 1)
-        yield next
+        next_one = t | ((((t & -t) // (bits & -bits)) >> 1) - 1)
+        yield next_one
 
         while True:
-            t = (next | (next - 1)) + 1
-            next = t | ((((t & -t) // (next & -next)) >> 1) - 1)
-            yield next
+            t = (next_one | (next_one - 1)) + 1
+            next_one = t | ((((t & -t) // (next_one & -next_one)) >> 1) - 1)
+            yield next_one

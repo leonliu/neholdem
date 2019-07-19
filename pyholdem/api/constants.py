@@ -39,6 +39,20 @@ class Constants():
         def __str__(self):
             return '{0}'.format(self.name).lower()
 
+    class RankOfHand(Enum):
+        STRAIGHT_FLUSH = 1
+        FOUR_OF_A_KIND = 2
+        FULL_HOUSE = 3
+        FLUSH = 4
+        STRAIGHT = 5
+        THREE_OF_A_KIND = 6
+        TWO_PAIR = 7
+        ONE_PAIR = 8
+        HIGH_CARD = 9
+
+        def __str__(self):
+            return '{0}'.format(self.name).replace('_', ' ')
+
     class MsgType(Enum):
         GAME_START = 101  # the game starts
         GAME_CLOSE = 102  # the game ends
@@ -56,3 +70,6 @@ class Constants():
         ASK_ACTION = 301  # dealer asks player for action
 
         DECLARE_ACTION = 401  # an action declared by player
+
+        def __str__(self):
+            return '{0}'.format(self.name).replace('_', ' ')

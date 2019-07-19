@@ -1,6 +1,6 @@
 from marshmallow import Schema, fields
 from pyholdem.utils.marshmallow_ext import EnumField
-import pyholdem.core.constants as const
+import pyholdem.api.constants as const
 
 
 class SchemaPlayer(Schema):

@@ -1,5 +1,5 @@
 from enum import Enum
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 
 
 class Seat(object):

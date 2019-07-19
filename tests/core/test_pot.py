@@ -3,6 +3,7 @@ from unittest.mock import Mock
 from pyholdem.core.pot import Pot
 from pyholdem.core.card import Card
 
+
 class TestPot(unittest.TestCase):
     def setUp(self):
         player1 = Mock()
@@ -42,8 +43,10 @@ class TestPot(unittest.TestCase):
         player6.is_allin = Mock(return_value=False)
 
         self.table = Mock()
-        self.table.players = [player1, player2, player3, player4, player5, player6]
-        self.table.community_cards = [Card('5s'), Card('7d'), Card('Ah'), Card('Ts'), Card('9s')]
+        self.table.players = [player1, player2,
+                              player3, player4, player5, player6]
+        self.table.community_cards = [Card('5s'), Card(
+            '7d'), Card('Ah'), Card('Ts'), Card('9s')]
         self.pot = Pot(self.table)
 
     def test_distribute_pots(self):
@@ -111,7 +114,5 @@ class TestPot(unittest.TestCase):
 
         self.table.players.clear()
         self.table.players = [player1, player2, player3, player4, player5]
-        self.table.community_cards = [Card('Qd'), Card('7c'), Card('Kh'), Card('9h'), Card('2d')]
-
-if __name__ == '__main__':
-    unittest.main() 
+        self.table.community_cards = [Card('Qd'), Card(
+            '7c'), Card('Kh'), Card('9h'), Card('2d')]

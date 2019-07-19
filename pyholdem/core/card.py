@@ -38,10 +38,11 @@ class Card:
         """Create card instance
 
         Arguments:
-            string {str} -- string card representation in 'rank, suit' format, e.g. '9h'
+            string {str} -- string representation in 'rank, suit' format, e.g. '9h'
         """
-        self.rank = Card.STR_RANK_TO_INT_RANK[string[0]]
-        self.suit = Card.STR_SUIT_TO_INT_SUIT[string[1]]
+        card_str = string.strip()
+        self.rank = Card.STR_RANK_TO_INT_RANK[card_str[0]]
+        self.suit = Card.STR_SUIT_TO_INT_SUIT[card_str[1]]
 
         rank_prime = Card.PRIMES[self.rank]
         rank_bit = 1 << self.rank << 16
@@ -50,7 +51,14 @@ class Card:
         self.value = rank_bit | suit_bit | rank_part | rank_prime
 
     def __eq__(self, other):
-        return self.rank == other.rank and self.suit == other.suit
+        return (
+            self.__class__ == other.__class__ and
+            self.rank == other.rank and
+            self.suit == other.suit
+        )
+
+    def __hash__(self):
+        return hash((self.rank, self.suit))
 
     def __str__(self):
         return Card.STR_RANKS[self.rank] + Card.INT_SUIT_TO_STR_SUIT[self.suit]

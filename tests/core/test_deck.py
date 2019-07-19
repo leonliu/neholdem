@@ -7,23 +7,23 @@ class TestDeck(unittest.TestCase):
         self.deck = Deck()
 
     def test_draw(self):
-        self.assertEqual(len(self.deck.deck), 52)
+        self.assertEqual(len(self.deck._cards), 52)
 
         cards = self.deck.draw(2)
-        self.assertEqual(len(self.deck.deck), 50)
+        self.assertEqual(len(self.deck._cards), 50)
 
         self.deck.draw(3)
-        self.assertEqual(len(self.deck.deck), 47)
+        self.assertEqual(len(self.deck._cards), 47)
 
         cards = self.deck.draw()
         self.assertEqual(len(cards), 1)
 
         cards = self.deck.draw()
         self.assertEqual(len(cards), 1)
-        self.assertEqual(len(self.deck.deck), 45)
+        self.assertEqual(len(self.deck._cards), 45)
 
         self.deck.restore()
-        self.assertEqual(len(self.deck.deck), 52)
+        self.assertEqual(len(self.deck._cards), 52)
 
         self.deck.shuffle()
-        self.assertEqual(len(self.deck.deck), 52)
+        self.assertEqual(len(self.deck._cards), 52)

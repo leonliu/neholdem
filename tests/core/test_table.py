@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import create_autospec
 from unittest.mock import Mock
 from pyholdem.core.table import Table
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 from pyholdem.core.player import Player
 
 

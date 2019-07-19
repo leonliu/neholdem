@@ -1,7 +1,7 @@
 import weakref
 from itertools import cycle
 from pyholdem.core.seat import Seat
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 
 
 class Table(object):

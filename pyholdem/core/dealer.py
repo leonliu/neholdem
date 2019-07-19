@@ -1,6 +1,6 @@
 from pyholdem.core.round import Round
 from pyholdem.core.recorder import Recorder
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 from pyholdem.core.pot import Pot
 from pyholdem.core.deck import Deck
 from pyholdem.utils.message import Message, MessageRouter

@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
 from pyholdem.core.recorder import Recorder
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 from pyholdem.core.player import Player
 
 

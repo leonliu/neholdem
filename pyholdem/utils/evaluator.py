@@ -1,6 +1,7 @@
 import itertools
 from functools import reduce
 from pyholdem.core.card import Card
+from pyholdem.api.constants import Constants
 from pyholdem.utils.lookup import LookupTable
 
 
@@ -9,53 +10,75 @@ class Evaluator():
     http://suffe.cool/poker/evaluator.html
     """
 
-    def __init__(self):
-        self.table = LookupTable()
+    rank_table = LookupTable()
 
-    def evaluate(self, hole_cards, board):
-        """Evaluate the strength of hands using Cactus Kev's algorithm.
-        hole_cards: list of two hole cards
-        board: list of board cards, can be 3 to 5 cards.
-
-        Card is represented as 32-bit integers:
+    @classmethod
+    def evaluate(cls, hole_cards, board, keep_hole=False):
+        """Evaluate the strength of hands using Cactus Kev's algorithm. Card is
+        represented as 32-bit integers:
 
             xxxbbbbb bbbbbbbb cdhsrrrr xxpppppp
 
         The strength of the hand is mapped to a rank in the range [1, 7462],
         lower ranks being more powerful
+
+        Arguments:
+            hole_cards {list} -- list of two Card instances, hole cards
+            board {list} -- list of 3 to 5 Card instances, community cards
+        Keyword Arguments:
+            keep_hole {bool} -- whether hole card should be kept for evaluation
+            (default: {False})
+        Returns:
+            int -- hand rank varied from 1 to 7462, the less the better
         """
         if len(hole_cards) != 2 or len(board) > 5 or len(board) < 3:
             raise ValueError('Invalid number of cards!')
 
         hand = hole_cards + board
-        if len(hand) == 5:
-            return (self._eval_five_cards(hand), hand)
+        best_rank = LookupTable.MAX_RANGE_HIGH_CARD
+        best_hand = None
+        combos = itertools.combinations(hand, 5)
+        if keep_hole:
+            for candidate in combos:
+                if not set(hole_cards).isdisjoint(set(candidate)):
+                    rank = cls._evaluate_hand(candidate)
+                    if rank < best_rank:
+                        best_rank = rank
+                        best_hand = candidate
         else:
-            return self._eval_more_cards(hand)
+            for candidate in combos:
+                rank = cls._evaluate_hand(candidate)
+                if rank < best_rank:
+                    best_rank = rank
+                    best_hand = candidate
+        return (best_rank, best_hand)
 
-    def _eval_five_cards(self, cards):
+    @classmethod
+    def _evaluate_hand(cls, cards):
         is_flush = reduce(lambda x, y: x & y.value, cards, 0xF000)
         if is_flush:
             # flush
             rankbits = reduce(lambda x, y: x | y.value, cards, 0) >> 16
             prime_product = Card.prime_product_from_rankbits(rankbits)
-            return self.table.flush_lookup[prime_product]
+            return cls.rank_table.flush_lookup[prime_product]
 
         prime_product = Card.prime_product_from_hand(cards)
-        return self.table.rank_lookup[prime_product]
+        return cls.rank_table.rank_lookup[prime_product]
 
-    def _eval_more_cards(self, cards):
+    @classmethod
+    def _eval_more_cards(cls, cards):
         best = LookupTable.MAX_RANGE_HIGH_CARD
         combos = itertools.combinations(cards, 5)
         hand = None
         for comb in combos:
-            result = self._eval_five_cards(comb)
+            result = cls._evaluate_hand(comb)
             if result < best:
                 best = result
                 hand = comb
         return (best, hand)
 
-    def get_hand_rank_class(self, rank):
+    @classmethod
+    def get_hand_rank_class(cls, rank):
         """Returns the class of hand given the rank evaluated
             1, straight flush
             2, four of a kind
@@ -68,30 +91,32 @@ class Evaluator():
             9, high card
         """
         if rank >= 0 and rank <= LookupTable.MAX_RANGE_STRAIGHT_FLUSH:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_STRAIGHT_FLUSH]
+            return Constants.RankOfHand.STRAIGHT_FLUSH
         elif rank <= LookupTable.MAX_RANGE_FOUR_OF_A_KIND:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_FOUR_OF_A_KIND]
+            return Constants.RankOfHand.FOUR_OF_A_KIND
         elif rank <= LookupTable.MAX_RANGE_FULL_HOUSE:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_FULL_HOUSE]
+            return Constants.RankOfHand.FULL_HOUSE
         elif rank <= LookupTable.MAX_RANGE_FLUSH:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_FLUSH]
+            return Constants.RankOfHand.FLUSH
         elif rank <= LookupTable.MAX_RANGE_STRAIGHT:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_STRAIGHT]
+            return Constants.RankOfHand.STRAIGHT
         elif rank <= LookupTable.MAX_RANGE_THREE_OF_A_KIND:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_THREE_OF_A_KIND]
+            return Constants.RankOfHand.THREE_OF_A_KIND
         elif rank <= LookupTable.MAX_RANGE_TWO_PAIR:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_TWO_PAIR]
+            return Constants.RankOfHand.TWO_PAIR
         elif rank <= LookupTable.MAX_RANGE_ONE_PAIR:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_ONE_PAIR]
+            return Constants.RankOfHand.ONE_PAIR
         elif rank <= LookupTable.MAX_RANGE_HIGH_CARD:
-            return LookupTable.MAX_RANGE_TO_RANK_CLASS[LookupTable.MAX_RANGE_HIGH_CARD]
+            return Constants.RankOfHand.HIGH_CARD
         else:
             raise ValueError("Invalid hand rank!")
 
-    def rank_class_to_string(self, rank_class):
+    @classmethod
+    def rank_class_to_string(cls, rank_class):
         return LookupTable.RANK_CLASS_TO_STRING[rank_class]
 
-    def hand_rank_score(self, hand_rank):
+    @classmethod
+    def hand_rank_score(cls, hand_rank):
         """Get the hand rank score to the [0.0, 1.0] range. The bigger the result
         the more powerful the hand.
 

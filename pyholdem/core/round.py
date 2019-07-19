@@ -2,7 +2,7 @@ import numpy as np
 from functools import reduce
 from collections import defaultdict
 from pyholdem.core.action import Action
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 
 
 class Round(object):

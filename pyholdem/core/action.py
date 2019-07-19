@@ -1,5 +1,5 @@
 from pyholdem.utils.schemas import SchemaAction
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 
 
 class Action(object):

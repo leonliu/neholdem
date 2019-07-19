@@ -1,6 +1,6 @@
 import uuid
 from pyholdem.utils.schemas import SchemaPlayer
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 from pyholdem.core.action import Action
 
 
@@ -12,7 +12,7 @@ class Player(object):
         self.stack = initial_stack
         self.position = Constants.Position.UNKNOWN
         self._paid_amount_of_hand = 0  # total paid amount in current hand
-        self._paid_amount_of_round = 0 # total paid amount in current round
+        self._paid_amount_of_round = 0  # total paid amount in current round
         self._balance = 0
         self.hole_card = []
         self._last_action = None
@@ -34,7 +34,15 @@ class Player(object):
     def last_action(self):
         return self._last_action
 
+    # def __eq__(self, other):
+    #     return (
+    #         self.__class__ == other.__class__ and
+    #         self.uuid == other.uuid
+    #     )
+
     def add_hole_card(self, cards):
+        """Deals hole cards to player.
+        """
         if self.hole_card:
             raise ValueError('Hole card already set!')
         if len(cards) != 2:
@@ -42,6 +50,8 @@ class Player(object):
         self.hole_card = cards
 
     def hand_reset(self):
+        """Reset the states related to a hand of play.
+        """
         self.hole_card.clear()
         self.position = Constants.Position.UNKNOWN
         self._last_action = None
@@ -50,10 +60,17 @@ class Player(object):
         self._paid_amount_of_round = 0
 
     def round_reset(self):
+        """Reset the states related to a betting round.
+        """
         self._last_action = None
         self._paid_amount_of_round = 0
 
     def award(self, amount):
+        """Adds the award of a hand of play to player if he won.
+
+        Arguments:
+            amount {int} -- amount of awarding chips
+        """
         self.stack += amount
         self._balance += amount
 

@@ -1,6 +1,6 @@
 from functools import reduce
 from collections import defaultdict
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 
 
 class Recorder():

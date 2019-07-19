@@ -2,7 +2,7 @@ import unittest
 from unittest.mock import Mock
 from pyholdem.core.player import Player
 from pyholdem.core.card import Card
-from pyholdem.core.constants import Constants
+from pyholdem.api.constants import Constants
 
 
 class TestPlayer(unittest.TestCase):
