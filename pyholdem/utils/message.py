@@ -63,17 +63,19 @@ class Message(object):
         return cls(Constants.MsgType.GAME_CLOSE, data)
 
     @classmethod
-    def _create_hand_start(cls, players):
+    def _create_hand_start(cls, hand, players):
         schema = schemas.SchemaPlayer(many=True)
         data = {
+            'hand': hand,
             'players': schema.dump(players).data
         }
         return cls(Constants.MsgType.HAND_START, data)
 
     @classmethod
-    def _create_hand_finish(cls, winners):
+    def _create_hand_finish(cls, hand, winners):
         schema = schemas.SchemaWinner(many=True)
         data = {
+            'hand': hand,
             'winners': schema.dump(winners).data
         }
         return cls(Constants.MsgType.HAND_FINISH, data)
@@ -136,9 +138,10 @@ class Message(object):
         return cls(Constants.MsgType.ERROR, data)
 
     @classmethod
-    def _create_player_out(cls, uuid, player):
+    def _create_player_out(cls, table_id, uuid, player):
         schema = schemas.SchemaPlayer()
         data = {
+            'table_id': table_id,
             'uuid': uuid,
             'player': schema.dump(player).data
         }

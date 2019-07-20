@@ -8,14 +8,138 @@ class Client(ABC):
         self._table_id = None
         self._player_id = None
 
-    @abstractmethod
     def received_message(self, msg):
-        pass
+        if msg.code == Constants.MsgType.GAME_START:
+            self.game_start(msg.data['blind'], msg.data['players'])
+        elif msg.code == Constants.MsgType.GAME_CLOSE:
+            self.game_close(msg.data['hands_played'], msg.data['players'])
+        elif msg.code == Constants.MsgType.HAND_START:
+            self.hand_start(msg.data['hand'], msg.data['players'])
+        elif msg.code == Constants.MsgType.ROUND_START:
+            board = [x['value'] for x in msg.data['community_cards']]
+            self.round_start(msg.data['name'], board)
+        elif msg.code == Constants.MsgType.NOTIFY_ACTION:
+            self.player_taken_action(
+                msg.data['player_name'], msg.data['action'])
+        elif msg.code == Constants.MsgType.SHOW_DOWN:
+            hole = [x['value'] for x in msg.data['hole']]
+            board = [x['value'] for x in msg.data['community']]
+            hand = [x['value'] for x in msg.data['hand']]
+            self.show_down(msg.data['player_name'], hole, board, hand)
+        elif msg.code == Constants.MsgType.PLAYER_IN:
+            self.player_registered(
+                msg.data['table_id'], msg.data['uuid'], msg.data['player'])
+        elif msg.code == Constants.MsgType.DEAL_HOLECARD:
+            hole = [x['value'] for x in msg.data['cards']]
+            self.hole_cards_dealed(msg.data['uuid'], msg.data['cards'])
+        elif msg.code == Constants.MsgType.PLAYER_OUT:
+            self.player_out(msg.data['table_id'],
+                            msg.data['uuid'], msg.data['player'])
+        elif msg.code == Constants.MsgType.ASK_ACTION:
+            self.ask_action(msg.data['uuid'], msg.data['options'])
+        else:
+            print(msg.code, msg.data)
+
+    def game_start(self, blind, player_data):
+        """The method is called when game starts.
+
+        Arguments:
+            blind {int} -- small blind amount
+            player_data {list} -- list of player data, example as below:
+            [
+                {'position': 'sb', 'stack': 200, 'name': 'sb'}, 
+                {'position': 'bb', 'stack': 200, 'name': 'bb'}, 
+                {'position': 'utg', 'stack': 200, 'name': 'utg'}, 
+                {'position': 'btn', 'stack': 200, 'name': 'btn'}
+            ]
+        """
+
+    def game_close(self, hands_played, players):
+        """The method is called when game closes.
+
+        Arguments:
+            hands_played {int} -- number of hands played
+            players {list} -- list of player data.
+        """
+
+    def hand_start(self, hand, players):
+        """The method is called when a hand starts.
+
+        Arguments:
+            hand {int} -- the hand number
+            players {list} -- list of player data
+        """
+
+    def round_start(self, street, community):
+        """The method is called when a new betting round starts. It is suggested
+        that the community cards information shall be stored for later usage.
+
+        Arguments:
+            street {str} -- name of street
+            community {list} -- list of community card strings, e.g.
+            ['3h', '5d', '4c']
+        """
+
+    def player_taken_action(self, name, action):
+        """The method is called when a player has taken some action.
+
+        Arguments:
+            name {str} -- player's name
+            action {dict} -- the action info, data format for example:
+            {'amount': 10, 'name': 'call'}
+        """
+
+    def show_down(self, player, hole, board, hand):
+        """The method is called when a player showdowns his hand.
+
+        Arguments:
+            player {str} -- player name
+            hole {list} -- list of hole card strings
+            board {list} -- list of board card strings
+            hand {list} -- list of hand card strings
+        """
+
+    def player_registered(self, table, uuid, info):
+        """The method is called when the player successfully joined the table.
+        It is strongly suggested to store the table id and player uuid for later
+        usage.
+
+        Arguments:
+            table {str} -- table id
+            uuid {str} -- player uuid
+            info {dict} -- player info, data format for example:
+            {'position': 'sb', 'stack': 200, 'name': 'sb'}
+        """
+
+    def hole_cards_dealed(self, uuid, cards):
+        """The method is called when the two hole cards are dealt to player. It
+        is suggested to store the hole cards information for later usage.
+
+        Arguments:
+            uuid {str} -- player uuid
+            cards {list} -- list of two hole card strings
+        """
+
+    def player_out(self, table, uuid, info):
+        """The method is called when the player is removed out from the table.
+
+        Arguments:
+            table {str} -- table id
+            uuid {str} -- player uuid
+            info {dict} -- player info
+        """
 
     @abstractmethod
-    def received_notification(self, msg):
-        pass
+    def ask_action(self, uuid, options):
+        """The method is called when the player is inquired to declare action.
+        This method MUST be implemented as it is the place you have fun!
 
-    @abstractmethod
-    def received_request(self, msg):
-        pass
+        Arguments:
+            uuid {str} -- player uuid
+            options {list} -- list of options, data format as below:
+            [
+                {'amount': 0, 'name': 'fold'}, 
+                {'amount': 10, 'name': 'call'}, 
+                {'amount': 20, 'name': 'raise'}
+            ]
+        """

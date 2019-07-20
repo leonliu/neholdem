@@ -47,7 +47,7 @@ class TestDealer(unittest.TestCase):
             self.assertEqual(msg.code, Constants.MsgType.HAND_START)
 
         self.table.dispatcher.dispatch.side_effect = check_hand_start
-        self.dealer._send_hand_start([self.sb, self.bb, self.utg, self.btn])
+        self.dealer._send_hand_start(101, [self.sb, self.bb, self.utg, self.btn])
 
         def check_deal_hole_card(msg, _):
             # msg.display()
@@ -66,7 +66,7 @@ class TestDealer(unittest.TestCase):
                                       Card('5d'), Card('Tc'), Card('Kh')])
 
         def check_ask_action(msg, player_id, sync=True):
-            # msg.display()
+            msg.display()
             self.assertEqual(msg.code, Constants.MsgType.ASK_ACTION)
 
         self.table.dispatcher.dispatch.side_effect = check_ask_action
@@ -112,10 +112,10 @@ class TestDealer(unittest.TestCase):
                 'prize': 20
             }
         ]
-        self.dealer._send_hand_finish(winners)
+        self.dealer._send_hand_finish(101, winners)
 
         def check_player_out(msg, _):
-            # msg.display()
+            msg.display()
             self.assertEqual(msg.code, Constants.MsgType.PLAYER_OUT)
 
         self.table.dispatcher.dispatch.side_effect = check_player_out

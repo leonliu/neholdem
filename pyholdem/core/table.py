@@ -302,7 +302,8 @@ class Table(object):
     def is_all_folded_but_one(self):
         """All players except one have folded.
         """
-        return reduce(lambda n, x: n+1 if x.is_active() else n, self._players, 0)
+        n = reduce(lambda n, x: n+1 if x.is_active() else n, self._players, 0)
+        return n == 1
 
     def is_everyone_allin(self):
         """Checks if every player made all-in.

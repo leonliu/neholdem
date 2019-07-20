@@ -46,7 +46,7 @@ class Dealer(object):
         self._table.shift_button()
 
         players = self._table.get_active_players()
-        self._send_hand_start(players)
+        self._send_hand_start(hand_num, players)
         self._round = Round(Constants.Street.PREFLOP, self._blind)
         self._force_blind_bet(self._round)
         self._deal_hole_card(players)
@@ -79,8 +79,7 @@ class Dealer(object):
             if not resp:
                 continue
 
-            action = self._apply_action_declare(
-                bet_round, player, resp, options)
+            action = self._apply_action_declare(bet_round, player, resp, options)
             if not action:
                 continue
 
@@ -130,7 +129,7 @@ class Dealer(object):
 
         return cards
 
-    def _end_hand(self, hand_count, show_card=False):
+    def _end_hand(self, hand_num, show_card=False):
         pot = self._table.create_pot()
         prize_map = pot.distribute_pots(self._table.community_cards)
         winners = []
@@ -146,8 +145,8 @@ class Dealer(object):
         self._table.hand_reset()
         self._deck.restore()
 
-        self._send_hand_finish(winners)
-        self._table.recorder.serialize(hand_count)
+        self._send_hand_finish(hand_num, winners)
+        self._table.recorder.serialize(hand_num)
 
     def _force_blind_bet(self, preflop):
         player = self._table.small_blind()
@@ -195,8 +194,8 @@ class Dealer(object):
             Constants.MsgType.GAME_START, self._blind, players)
         self._table.dispatcher.dispatch(msg)
 
-    def _send_hand_start(self, players):
-        msg = Message.create_message(Constants.MsgType.HAND_START, players)
+    def _send_hand_start(self, hand_num, players):
+        msg = Message.create_message(Constants.MsgType.HAND_START, hand_num, players)
         self._table.dispatcher.dispatch(msg)
 
     def _send_hole_card_dealed(self, player, cards):
@@ -228,13 +227,13 @@ class Dealer(object):
             Constants.MsgType.SHOW_DOWN, player.name, c_list)
         return self._table.dispatcher.dispatch(msg)
 
-    def _send_hand_finish(self, winners):
-        msg = Message.create_message(Constants.MsgType.HAND_FINISH, winners)
+    def _send_hand_finish(self, hand_num, winners):
+        msg = Message.create_message(Constants.MsgType.HAND_FINISH, hand_num, winners)
         return self._table.dispatcher.dispatch(msg)
 
     def _send_player_out(self, player):
         msg = Message.create_message(
-            Constants.MsgType.PLAYER_OUT, player.uuid, player
+            Constants.MsgType.PLAYER_OUT, self._table.table_id, player.uuid, player
         )
         self._table.dispatcher.dispatch(msg, player.uuid)
 
