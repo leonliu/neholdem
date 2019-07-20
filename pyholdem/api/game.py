@@ -1,28 +1,28 @@
-from pyholdem.core.game import Game as Internal
+from pyholdem.core.game import Game
+from pyholdem.api.table import Table as TableWrapper
 
 
 def setup_config(max_hand, stack, blind_amount):
-    return Config(max_hand, stack, blind_amount)
+    return TableConfig(max_hand, stack, blind_amount)
 
 
 def start(config):
     config.validate()
-    game = Internal()
-
+    game = Game()
     table = game.create_table(config.blind_amount)
     for k, v in config.players:
-        game.register_player(table, k, v, config.stack)
+        if game.register_player(table, k, v, config.stack):
+            v.set_table(TableWrapper(table))
+    game.start_table(table.table_id, config.max_hands)
 
-    game.start(table, config.max_hands)
 
+class TableConfig(object):
 
-class Config(object):
-
-    def __init__(self, max_hand, stack, blind_amount):
+    def __init__(self, max_hand, full_stack_buyin, blind_amount):
         self.players = {}
         self.blind_amount = blind_amount
         self.max_hand = max_hand
-        self.stack = stack
+        self.stack = full_stack_buyin
 
     def register_player(self, name, impl):
         if self.players[name.strip()]:

@@ -20,12 +20,12 @@ class Game():
         table = Table(blind_amount, self._dispatcher)
         table.set_dealer(Dealer(table, blind_amount))
         self.tables[table.table_id] = table
-        return table.table_id
+        return table
 
-    def register_player(self, table_id, name, impl, stack):
-        table = self.tables[table_id]
+    def register_player(self, utid, name, impl, stack):
+        table = self.tables[utid]
         if not table:
-            raise ValueError(f'No table with id: {table_id}')
+            raise ValueError(f'No table with id: {utid}')
         if not name:
             raise ValueError('Player name must be provided!')
         if not impl:
@@ -34,15 +34,17 @@ class Game():
             raise ValueError(f'Stack is too small: {stack}')
 
         p = Player(stack, name=name)
-        table.seat_player(p)
-        table.get_dealer().register_player(p, impl)
+        if table.seat_player(p):
+            table.get_dealer().register_player(p, impl)
+            return True
+        return False
 
-    def start(self, table_id, max_hands):
+    def start_table(self, utid, max_hands):
         if max_hands <= 0:
             raise ValueError(f'Invalid number of hands: {max_hands}')
 
-        table = self.tables[table_id]
+        table = self.tables[utid]
         if not table:
-            raise ValueError(f'No table with id: {table_id}')
+            raise ValueError(f'No table with id: {utid}')
 
         table.get_dealer().start_game(max_hands)

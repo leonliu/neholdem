@@ -7,6 +7,10 @@ class Client(ABC):
     def __init__(self):
         self._table_id = None
         self._player_id = None
+        self._table = None
+
+    def set_table(self, t):
+        self._table = t
 
     def received_message(self, msg):
         if msg.code == Constants.MsgType.GAME_START:
@@ -143,3 +147,4 @@ class Client(ABC):
                 {'amount': 20, 'name': 'raise'}
             ]
         """
+        raise NotImplementedError('ask_action')

@@ -1,5 +1,3 @@
-from pyholdem.core.table import Table as CoreTable
-
 
 class Table(object):
 
