@@ -32,7 +32,7 @@ class Evaluator():
             int -- hand rank varied from 1 to 7462, the less the better
         """
         if len(hole_cards) != 2 or len(board) > 5 or len(board) < 3:
-            raise ValueError('Invalid number of cards!')
+            raise ValueError(f'Invalid number of cards: {len(hole_cards)}, {len(board)}')
 
         hand = hole_cards + board
         best_rank = LookupTable.MAX_RANGE_HIGH_CARD

@@ -5,7 +5,8 @@ from pyholdem.core.card import Card
 
 
 class TestPot(unittest.TestCase):
-    def setUp(self):
+    
+    def test_distribute_pots(self):
         player1 = Mock()
         player1.hole_card = [Card('Js'), Card('6s')]
         player1.paid_amount_of_hand = 50
@@ -42,46 +43,20 @@ class TestPot(unittest.TestCase):
         player6.is_active = Mock(return_value=True)
         player6.is_allin = Mock(return_value=False)
 
-        self.table = Mock()
-        self.table.players = [player1, player2,
-                              player3, player4, player5, player6]
-        self.table.community_cards = [Card('5s'), Card(
-            '7d'), Card('Ah'), Card('Ts'), Card('9s')]
-        self.pot = Pot(self.table)
+        players = [player1, player2, player3, player4, player5, player6]
+        community_cards = [Card('5s'), Card('7d'), Card('Ah'), Card('Ts'), Card('9s')]
+        pot = Pot(players)
+        pot.display()
 
-    def test_distribute_pots(self):
-        ret = self.pot.distribute_pots()
-        prizes = list(ret.values())
-        self.assertEqual(prizes[0][0], 270)
-        self.assertEqual(prizes[1][0], 175)
-        self.assertEqual(prizes[2][0], 40)
+        total_pot = pot.calc_pot_amount(players)
+        self.assertEqual(total_pot, 485)
+
+        ret = pot.distribute_pots(community_cards)
+        self.assertEqual(ret[player1][0], 270)
+        self.assertEqual(ret[player4][0], 175)
+        self.assertEqual(ret[player6][0], 40)
 
     def test_distribute_pots_case2(self):
-        self._setup_players_for_case2()
-        ret = self.pot.distribute_pots()
-        prizes = list(ret.values())
-        self.assertEqual(prizes[0][0], 125)
-        self.assertEqual(prizes[1][0], 100)
-        self.assertEqual(prizes[2][0], 125)
-        self.assertEqual(prizes[3][0], 25)
-
-    def test_create_side_pots(self):
-        ret = self.pot._create_side_pots(self.table.players)
-        self.assertEqual(len(ret), 3)
-        self.assertEqual(ret[0]['amount'], 270)
-        self.assertEqual(len(ret[0]['contributors']), 5)
-
-        main_pot = self.pot._create_main_pot(self.table.players, ret)
-        print(ret, main_pot)
-
-    def test_create_side_pots_case2(self):
-        self._setup_players_for_case2()
-        ret = self.pot._create_side_pots(self.table.players)
-
-        main_pot = self.pot._create_main_pot(self.table.players, ret)
-        print(ret, main_pot)
-
-    def _setup_players_for_case2(self):
         player1 = Mock()
         player1.hole_card = [Card('As'), Card('Qc')]
         player1.paid_amount_of_hand = 100
@@ -112,7 +87,18 @@ class TestPot(unittest.TestCase):
         player5.is_active = Mock(return_value=True)
         player5.is_allin = Mock(return_value=False)
 
-        self.table.players.clear()
-        self.table.players = [player1, player2, player3, player4, player5]
-        self.table.community_cards = [Card('Qd'), Card(
-            '7c'), Card('Kh'), Card('9h'), Card('2d')]
+        players = [player1, player2, player3, player4, player5]
+        community_cards = [Card('Qd'), Card('7c'), Card('Kh'), Card('9h'), Card('2d')]
+
+        pot = Pot(players)
+        pot.display()
+
+        total_pot = pot.calc_pot_amount(players)
+        self.assertEqual(total_pot, 375)
+
+        ret = pot.distribute_pots(community_cards)
+        self.assertEqual(ret[player4][0], 125)
+        self.assertEqual(ret[player3][0], 100)
+        self.assertEqual(ret[player1][0], 125)
+        self.assertEqual(ret[player5][0], 25)
+

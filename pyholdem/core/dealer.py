@@ -1,9 +1,7 @@
 from pyholdem.core.round import Round
-from pyholdem.core.recorder import Recorder
 from pyholdem.api.constants import Constants
-from pyholdem.core.pot import Pot
 from pyholdem.core.deck import Deck
-from pyholdem.utils.message import Message, MessageRouter
+from pyholdem.utils.message import Message
 
 
 class Dealer(object):
@@ -12,21 +10,14 @@ class Dealer(object):
         self._table = table
         self._round = None
         self._blind = blind
-        self._recorder = Recorder()
-        self._router = MessageRouter()
-        self._pot = Pot(self._table)
         self._deck = Deck()
 
     @property
     def round(self):
         return self._round
 
-    @property
-    def router(self):
-        return self._router
-
     def register_player(self, player, impl):
-        self._router.subscribe(player.uuid, impl)
+        self._table.dispatcher.subscribe(player.uuid, impl)
 
         # notify player registered
         self._send_player_in(player)
@@ -56,16 +47,15 @@ class Dealer(object):
 
         players = self._table.get_active_players()
         self._send_hand_start(players)
-        self._round = Round(Constants.Street.PREFLOP,
-                            self._blind, self._table, self._recorder)
+        self._round = Round(Constants.Street.PREFLOP, self._blind)
         self._force_blind_bet(self._round)
         self._deal_hole_card(players)
 
         (move_on, show_card) = self.start_new_round(self._round)
         while move_on:
-            self._round.close()
+            self._table.round_reset()
             next_street = Constants.Street(self._round.street.value + 1)
-            self._round = Round(next_street, self._blind, self._table, self._recorder)
+            self._round = Round(next_street, self._blind)
             (move_on, show_card) = self.start_new_round(self._round)
 
         self._end_hand(hand_num, show_card)
@@ -97,10 +87,10 @@ class Dealer(object):
             # successfully apply the action, notify other players
             self._send_notify_action(player, action)
 
-            if bet_round.is_all_folded_but_one():
+            if self._table.is_all_folded_but_one():
                 return (False, False)
 
-            if bet_round.is_everyone_allin():
+            if self._table.is_everyone_allin():
                 break
 
             # ask next player
@@ -116,7 +106,9 @@ class Dealer(object):
         total = amount + player.paid_amount_of_round
 
         if self._verify_player_action(player, option, amount, allowed_options):
-            return bet_round.player_declared_action(player, option, total)
+            action = bet_round.player_declared_action(player, option, total)
+            self._table.recorder.add_action_record(action, bet_round.street)
+            return action
 
     def _deal_hole_card(self, players):
         for p in players:
@@ -139,7 +131,8 @@ class Dealer(object):
         return cards
 
     def _end_hand(self, hand_count, show_card=False):
-        prize_map = self._pot.distribute_pots()
+        pot = self._table.create_pot()
+        prize_map = pot.distribute_pots(self._table.community_cards)
         winners = []
         for p, prize in prize_map.items():
             p.award(prize[0])
@@ -154,16 +147,18 @@ class Dealer(object):
         self._deck.restore()
 
         self._send_hand_finish(winners)
-        self._recorder.serialize(hand_count)
+        self._table.recorder.serialize(hand_count)
 
     def _force_blind_bet(self, preflop):
         player = self._table.small_blind()
-        preflop.player_declared_action(
+        action = preflop.player_declared_action(
             player, Constants.Action.BLIND, self._blind)
+        self._table.recorder.add_action_record(action, preflop.street)
 
         player = self._table.big_blind()
         amount = min(self._blind * 2, player.stack)
-        preflop.player_declared_action(player, Constants.Action.BLIND, amount)
+        action = preflop.player_declared_action(player, Constants.Action.BLIND, amount)
+        self._table.recorder.add_action_record(action, preflop.street)
 
     def _tapout_busted_players(self):
         busted = self._table.get_busted_players()
@@ -191,37 +186,38 @@ class Dealer(object):
         return True
 
     def _send_player_in(self, player):
-        msg = Message.create_message(Constants.MsgType.PLAYER_IN, player)
-        self._router.send_message(msg, player.uuid)
+        msg = Message.create_message(
+            Constants.MsgType.PLAYER_IN, self._table.table_id, player)
+        self._table.dispatcher.dispatch(msg, player.uuid)
 
     def _send_game_start(self, players):
         msg = Message.create_message(
             Constants.MsgType.GAME_START, self._blind, players)
-        self._router.send_message(msg)
+        self._table.dispatcher.dispatch(msg)
 
     def _send_hand_start(self, players):
         msg = Message.create_message(Constants.MsgType.HAND_START, players)
-        self._router.send_message(msg)
+        self._table.dispatcher.dispatch(msg)
 
     def _send_hole_card_dealed(self, player, cards):
         msg = Message.create_message(
             Constants.MsgType.DEAL_HOLECARD, player.uuid, cards)
-        self._router.send_message(msg, player.uuid)
+        self._table.dispatcher.dispatch(msg, player.uuid)
 
     def _send_round_start(self, street, community_cards):
         msg = Message.create_message(
             Constants.MsgType.ROUND_START, street.name, community_cards)
-        self._router.send_message(msg)
+        self._table.dispatcher.dispatch(msg)
 
     def _send_action_request(self, player, options):
         msg = Message.create_message(
             Constants.MsgType.ASK_ACTION, player.uuid, options)
-        return self._router.send_message(msg, player.uuid)
+        return self._table.dispatcher.dispatch(msg, player.uuid, sync=True)
 
     def _send_notify_action(self, player, action):
         msg = Message.create_message(
             Constants.MsgType.NOTIFY_ACTION, player.name, action)
-        return self._router.send_message(msg)
+        return self._table.dispatcher.dispatch(msg)
 
     def _send_showdown(self, player, hand):
         cards = player.hole_card + self._table.community_cards
@@ -230,25 +226,25 @@ class Dealer(object):
 
         msg = Message.create_message(
             Constants.MsgType.SHOW_DOWN, player.name, c_list)
-        return self._router.send_message(msg)
+        return self._table.dispatcher.dispatch(msg)
 
     def _send_hand_finish(self, winners):
         msg = Message.create_message(Constants.MsgType.HAND_FINISH, winners)
-        return self._router.send_message(msg)
+        return self._table.dispatcher.dispatch(msg)
 
     def _send_player_out(self, player):
         msg = Message.create_message(
             Constants.MsgType.PLAYER_OUT, player.uuid, player
         )
-        self._router.send_message(msg, player.uuid)
+        self._table.dispatcher.dispatch(msg, player.uuid)
 
     def _send_error_notification(self, player, code, info):
         msg = Message.create_message(
             Constants.MsgType.ERROR, player.uuid, code, info)
-        self._router.send_message(msg, player.uuid)
+        self._table.dispatcher.dispatch(msg, player.uuid)
 
     def _send_game_end(self, hands_played, players):
         msg = Message.create_message(
             Constants.MsgType.GAME_CLOSE, hands_played, players
         )
-        self._router.send_message(msg)
+        self._table.dispatcher.dispatch(msg)

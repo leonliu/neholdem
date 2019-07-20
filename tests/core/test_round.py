@@ -9,7 +9,7 @@ from pyholdem.core.player import Player
 class TestRound(unittest.TestCase):
 
     def test_declare_action_case1(self):
-        rnd = Round(Constants.Street.PREFLOP, 5, Mock(), Mock())
+        rnd = Round(Constants.Street.PREFLOP, 5)
         sb = Player(200, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BLIND, 5)
@@ -30,7 +30,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(rnd.max_raised_amount, 20)
 
     def test_declare_action_case2(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(60, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 60)
@@ -57,7 +57,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(rnd.max_raised_amount, 140)
 
     def test_declare_action_case3(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(320, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 100)
@@ -81,7 +81,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(rnd.max_raised_amount, 100)
 
     def test_declare_action_case4(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(300, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 100)
@@ -107,7 +107,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(rnd.max_raised_amount, 150)
 
     def test_can_player_fold(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(100, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 100)
@@ -124,7 +124,7 @@ class TestRound(unittest.TestCase):
         self.assertTrue(rnd._can_player_fold(utg))
 
     def test_can_player_bet(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(100, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.CHECK, 0)
@@ -142,7 +142,7 @@ class TestRound(unittest.TestCase):
         self.assertFalse(rnd._can_player_open_bet(utg)[0])
 
     def test_can_player_raise_case1(self):
-        rnd = Round(Constants.Street.PREFLOP, 5, Mock(), Mock())
+        rnd = Round(Constants.Street.PREFLOP, 5)
         sb = Player(200, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BLIND, 5)
@@ -160,7 +160,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(ret[1], 25)
 
     def test_can_player_raise_case2(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(60, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 60)
@@ -176,7 +176,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(ret[1], 240)
 
     def test_can_player_raise_case3(self):
-        rnd = Round(Constants.Street.PREFLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.PREFLOP, 50)
         sb = Player(200, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 50)
@@ -192,7 +192,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(ret[1], 180)
 
     def test_can_player_raise_case4(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(200, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 150)
@@ -208,7 +208,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(ret[1], 330)
 
     def test_can_player_raise_case5(self):
-        rnd = Round(Constants.Street.PREFLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.PREFLOP, 50)
         sb = Player(200, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 50)
@@ -222,7 +222,7 @@ class TestRound(unittest.TestCase):
         rnd.player_declared_action(utg, Constants.Action.RAISE, 180)
 
     def test_can_player_raise_case6(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(240, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 100)
@@ -242,7 +242,7 @@ class TestRound(unittest.TestCase):
         self.assertFalse(rnd._can_player_raise(bb)[0])
 
     def test_can_player_raise_case7(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(240, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 100)
@@ -264,7 +264,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(ret[1], 300)
 
     def test_can_player_raise_case8(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(300, 'sb')
         sb.position = Constants.Position.SB
         self.assertFalse(rnd._can_player_raise(sb)[0])
@@ -290,7 +290,7 @@ class TestRound(unittest.TestCase):
         self.assertFalse(rnd._can_player_raise(btn)[0])
 
     def test_can_player_call_case1(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(300, 'sb')
         sb.position = Constants.Position.SB
         self.assertFalse(rnd._can_player_call(sb)[0])
@@ -316,7 +316,7 @@ class TestRound(unittest.TestCase):
         self.assertFalse(rnd._can_player_call(utg)[0])
 
     def test_can_player_call_case2(self):
-        rnd = Round(Constants.Street.PREFLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.PREFLOP, 50)
         sb = Player(80, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BET, 80)
@@ -335,7 +335,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(ret[1], 70)
 
     def test_can_player_check(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(100, 'sb')
         sb.position = Constants.Position.SB
         self.assertTrue(rnd._can_player_check(sb))
@@ -350,7 +350,7 @@ class TestRound(unittest.TestCase):
         self.assertFalse(rnd._can_player_check(utg))
 
     def test_options_for_player_case1(self):
-        rnd = Round(Constants.Street.FLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.FLOP, 50)
         sb = Player(300, 'sb')
         sb.position = Constants.Position.SB
         options = rnd.options_for_player(sb)
@@ -406,7 +406,7 @@ class TestRound(unittest.TestCase):
         self.assertEqual(len(options), 0)
 
     def test_options_for_player_case2(self):
-        rnd = Round(Constants.Street.PREFLOP, 50, Mock(), Mock())
+        rnd = Round(Constants.Street.PREFLOP, 50)
         sb = Player(300, 'sb')
         sb.position = Constants.Position.SB
         rnd.player_declared_action(sb, Constants.Action.BLIND, 50)

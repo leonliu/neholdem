@@ -108,9 +108,10 @@ class Message(object):
         return cls(Constants.MsgType.SHOW_DOWN, data)
 
     @classmethod
-    def _create_player_in(cls, player):
+    def _create_player_in(cls, table_id, player):
         schema = schemas.SchemaPlayer()
         data = {
+            'table_id': table_id,
             'uuid': player.uuid,
             'player': schema.dump(player).data
         }
@@ -162,22 +163,23 @@ class Message(object):
         return cls(Constants.MsgType.DECLARE_ACTION, data)
 
 
-class MessageRouter():
-
+class Dispatcher():
     def __init__(self):
         self._map = {}
 
     def subscribe(self, address, receiver):
         self._map[address] = receiver
 
-    def send_message(self, message, address=None):
+    def dispatch(self, message, address=None, sync=False):
         if message.code < 200:
             # broadcasting
-            for h in self._map.values():
-                h.received_broadcast(message)
-        elif message.code < 300:
-            self._map[address].received_notification(message)
-        elif message.code < 400:
-            return self._map[address].received_request(message)
+            for receiver in self._map.values():
+                receiver.received_message(message)
+        elif message.code < Constants.MsgType.DECLARE_ACTION:
+            if sync:
+                return self._map[address].received_message(message)
+            else:
+                # TODO: implement async calls
+                self._map[address].received_message(message)
         else:
             raise ValueError(f'unknown message: {message.code}')

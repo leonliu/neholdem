@@ -9,7 +9,7 @@ from pyholdem.core.player import Player
 class TestTable(unittest.TestCase):
 
     def test_basic(self):
-        table = Table(10, 9)
+        table = Table(10, None, 9)
         self.assertEqual(table.blind, 10)
         self.assertEqual(len(table.seats), 9)
         self.assertEqual(len(table.players), 0)
@@ -17,7 +17,7 @@ class TestTable(unittest.TestCase):
         self.assertEqual(len(table.community_cards), 0)
 
     def test_seating(self):
-        table = Table(10, 6)
+        table = Table(10, None, 6)
         for i in range(6):
             player = create_autospec(Player)
             table.seat_player(player)
@@ -31,7 +31,7 @@ class TestTable(unittest.TestCase):
         self.assertEqual(len(table.players), 6)
 
     def test_add_cards(self):
-        table = Table(10, 4)
+        table = Table(10, None, 4)
 
         table.add_community_card([Mock(), Mock(), Mock()])
         self.assertEqual(len(table.community_cards), 3)
@@ -48,7 +48,7 @@ class TestTable(unittest.TestCase):
 
     def test_shift_button_case1(self):
         # heads-up
-        table = Table(5, 2)
+        table = Table(5, None, 2)
         player1 = Mock(spec=Player)
         table.seat_player(player1)
         player2 = Mock(spec=Player)
@@ -67,7 +67,7 @@ class TestTable(unittest.TestCase):
         self.assertEqual(table.players[1], player2)
 
         # 5-table
-        table = Table(5, 5)
+        table = Table(5, None, 5)
         table.seat_player(player1)
         table.seat_player(player2)
         player3 = Mock(spec=Player)
@@ -85,7 +85,7 @@ class TestTable(unittest.TestCase):
         self.assertEqual(player5.position, Constants.Position.CO)
 
         # 6-table
-        table = Table(5, 6)
+        table = Table(5, None, 6)
         table.seat_player(player1)
         table.seat_player(player2)
         table.seat_player(player3)
@@ -101,7 +101,7 @@ class TestTable(unittest.TestCase):
         self.assertEqual(player1.position, Constants.Position.BTN)
 
         # 7-table
-        table = Table(5, 7)
+        table = Table(5, None, 7)
         table.seat_player(player1)
         table.seat_player(player2)
         table.seat_player(player3)
@@ -119,7 +119,7 @@ class TestTable(unittest.TestCase):
         self.assertEqual(player5.position, Constants.Position.UTG_1)
 
         # 8-table
-        table = Table(5, 8)
+        table = Table(5, None, 8)
         table.seat_player(player1)
         table.seat_player(player2)
         table.seat_player(player3)
@@ -138,7 +138,7 @@ class TestTable(unittest.TestCase):
         self.assertEqual(player6.position, Constants.Position.UTG_2)
 
         # 9-table
-        table = Table(5, 9)
+        table = Table(5, None, 9)
         table.seat_player(player1)
         table.seat_player(player2)
         table.seat_player(player3)
@@ -159,7 +159,7 @@ class TestTable(unittest.TestCase):
 
     def test_shift_button_case2(self):
         # 6-table
-        table = Table(5, 6)
+        table = Table(5, None, 6)
         player1 = Mock(spec=Player)
         table.seat_player(player1)
         player2 = Mock(spec=Player)
@@ -210,7 +210,7 @@ class TestTable(unittest.TestCase):
 
     def test_first_case1(self):
         # heads-up, preflop
-        table = Table(5, 2)
+        table = Table(5, None, 2)
         player1 = Player(200, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')
@@ -236,7 +236,7 @@ class TestTable(unittest.TestCase):
 
     def test_first_case2(self):
         # heads-up, flop
-        table = Table(5, 2)
+        table = Table(5, None, 2)
         player1 = Player(200, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')
@@ -250,7 +250,7 @@ class TestTable(unittest.TestCase):
 
     def test_first_case3(self):
         # heads-up, flop, edge case
-        table = Table(5, 2)
+        table = Table(5, None, 2)
         player1 = Player(200, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')
@@ -264,7 +264,7 @@ class TestTable(unittest.TestCase):
 
     def test_first_case4(self):
         # heads-up, flop, edge case
-        table = Table(5, 2)
+        table = Table(5, None, 2)
         player1 = Player(200, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')
@@ -279,7 +279,7 @@ class TestTable(unittest.TestCase):
 
     def test_first_case5(self):
         # heads-up, flop, edge case
-        table = Table(5, 2)
+        table = Table(5, None, 2)
         player1 = Player(200, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')
@@ -295,7 +295,7 @@ class TestTable(unittest.TestCase):
 
     def test_first_case6(self):
         # 4-seats table
-        table = Table(50, 4)
+        table = Table(50, None, 4)
         player1 = Player(200, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')
@@ -325,7 +325,7 @@ class TestTable(unittest.TestCase):
 
     def test_first_case7(self):
         # 4-seats table
-        table = Table(10, 4)
+        table = Table(10, None, 4)
         player1 = Player(100, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')
@@ -370,7 +370,7 @@ class TestTable(unittest.TestCase):
         self.assertIsNone(first)
 
     def test_next(self):
-        table = Table(50, 4)
+        table = Table(50, None, 4)
         player1 = Mock(spec=Player)  # btn
         player2 = Mock(spec=Player)  # sb
         player3 = Mock(spec=Player)  # bb
@@ -410,7 +410,7 @@ class TestTable(unittest.TestCase):
 
     def test_get_active_players(self):
         # 4-seats table
-        table = Table(10, 4)
+        table = Table(10, None, 4)
         player1 = Player(200, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')
@@ -430,7 +430,7 @@ class TestTable(unittest.TestCase):
 
     def test_get_players_with_stack(self):
         # 4-seats table
-        table = Table(10, 4)
+        table = Table(10, None, 4)
         player1 = Player(100, 'fish01')
         table.seat_player(player1)
         player2 = Player(200, 'fish02')

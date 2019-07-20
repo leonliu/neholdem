@@ -1,6 +1,10 @@
 import weakref
+from uuid import uuid4
 from itertools import cycle
+from functools import reduce
 from pyholdem.core.seat import Seat
+from pyholdem.core.recorder import Recorder
+from pyholdem.core.pot import Pot
 from pyholdem.api.constants import Constants
 
 
@@ -63,7 +67,7 @@ class Table(object):
         9: [e for e in Constants.Position if e != Constants.Position.UNKNOWN]
     }
 
-    def __init__(self, blind, num_of_seats=6):
+    def __init__(self, blind, dispatcher, num_of_seats=6):
         """Poker table. A table is used through the lifecycle of all games.
 
         Arguments:
@@ -72,11 +76,19 @@ class Table(object):
         Keyword Arguments:
             num_of_seats {int} -- number of seats configured (default: {6})
         """
+        self._table_id = uuid4().hex
         self._blind = blind
         self._seats = [Seat(i) for i in range(num_of_seats)]
         self._players = []
         self._iterator = None
         self._community_cards = []
+        self._dispatcher = dispatcher
+        self._recorder = Recorder()
+        self._dealer = None
+
+    @property
+    def table_id(self):
+        return self._table_id
 
     @property
     def community_cards(self):
@@ -94,11 +106,33 @@ class Table(object):
     def seats(self):
         return self._seats[::]
 
+    @property
+    def dispatcher(self):
+        return self._dispatcher
+
+    @property
+    def recorder(self):
+        return self._recorder
+
     def set_dealer(self, dealer):
         self._dealer = weakref.proxy(dealer)
 
     def get_dealer(self):
         return self._dealer
+
+    def get_player(self, uuid):
+        for hero in self._players:
+            if hero.uuid == uuid:
+                return hero
+
+    def create_pot(self):
+        return Pot(self._players)
+
+    def pot_amount(self):
+        return Pot.calc_pot_amount(self._players)
+
+    def current_street(self):
+        return self._dealer.round.street
 
     def seat_player(self, player):
         """Arrange a vacant seat for the player. Note that we do not check if
@@ -202,7 +236,8 @@ class Table(object):
         Arguments:
             street {Constants.Street} -- street of deal
         """
-        playables = list(filter(lambda x: x.is_able_to_continue(0), self._players))
+        playables = list(
+            filter(lambda x: x.is_able_to_continue(0), self._players))
         if len(playables) < 2:
             return None
 
@@ -229,11 +264,11 @@ class Table(object):
     def next_player(self, current, bet_amount):
         """Gets the next player in betting order. The player shall be able to
         bet, e.g. not folded or all-in.
-        
+
         Arguments:
             current {Player} -- current player on bet
             bet_amount {int} -- the max bet amount made so far
-        
+
         Returns:
             Player -- the next player to declare action
         """
@@ -264,3 +299,16 @@ class Table(object):
         """
         return list(filter(lambda x: x.is_busted(self._blind), self._players))
 
+    def is_all_folded_but_one(self):
+        """All players except one have folded.
+        """
+        return reduce(lambda n, x: n+1 if x.is_active() else n, self._players, 0)
+
+    def is_everyone_allin(self):
+        """Checks if every player made all-in.
+        """
+        active_players = list(filter(lambda x: x.is_active(), self._players))
+        for player in active_players:
+            if not player.is_allin():
+                return False
+        return True 

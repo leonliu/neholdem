@@ -35,11 +35,9 @@ class Round(object):
     are all-in, I should be able to call you for X.
     """
 
-    def __init__(self, street, blind, table, recorder):
+    def __init__(self, street, blind):
         self._street = street
         self._blind = blind
-        self._recorder = recorder
-        self._table = table
         self._min_raise_required = self._blind * 2
         self._max_bet_amount = 0
         self._max_raised_amount = 0
@@ -47,10 +45,6 @@ class Round(object):
 
     def blind_size(self):
         return self._blind
-
-    @property
-    def recorder(self):
-        return self._recorder
 
     @property
     def street(self):
@@ -67,19 +61,6 @@ class Round(object):
     @property
     def min_raise_required(self):
         return self._min_raise_required
-
-    def is_all_folded_but_one(self):
-        """All players except one have folded.
-        """
-        return len(self._table.get_active_players()) == 1
-
-    def is_everyone_allin(self):
-        """Checks if every player made all-in.
-        """
-        for p in self._table.get_active_players():
-            if not p.is_allin():
-                return False
-        return True
 
     def player_declared_action(self, player, option, amount):
         """* A raise must be at least the amount of the minimum bet.
@@ -144,11 +125,7 @@ class Round(object):
             self._max_bet_amount = amount
 
         action = player.take_action(option, amount)
-        self._recorder.add_action_record(action, self._street)
         return action
-
-    def close(self):
-        self._table.round_reset()
 
     def options_for_player(self, player):
         """Proposes the action options for player. Note that forced blind bets are

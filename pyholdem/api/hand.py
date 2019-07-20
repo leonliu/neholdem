@@ -120,13 +120,13 @@ class Hand(object):
         pocket = [Card(string) for string in hole]
         board = [Card(string) for string in community]
         ahead = tied = behind = 0
-        my_rank = Evaluator.evaluate(pocket, board)
+        my_rank, _ = Evaluator.evaluate(pocket, board)
         deck = Deck()
         for card in pocket + board:
             deck.remove(card)
         opp_pocket_collections = itertools.combinations(deck.cards, 2)
         for opp_pocket in opp_pocket_collections:
-            opp_rank = Evaluator.evaluate(opp_pocket, board)
+            opp_rank, _ = Evaluator.evaluate(list(opp_pocket), board)
             if my_rank < opp_rank:
                 ahead += 1
             elif my_rank == opp_rank:

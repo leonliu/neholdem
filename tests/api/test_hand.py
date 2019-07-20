@@ -7,13 +7,13 @@ class TestHand(unittest.TestCase):
 
     def test_get_preflop_equity(self):
         result = Hand.get_preflop_equity(['3d', '2h'])
-        self.assertEqual(result, 0.349)
+        self.assertEqual(result, 0.3489)
 
         result = Hand.get_preflop_equity(['Ts', 'Td'])
-        self.assertEqual(result, 0.756)
+        self.assertEqual(result, 0.7535)
 
         result = Hand.get_preflop_equity(['9d', 'Kd'])
-        self.assertEqual(result, 0.611)
+        self.assertEqual(result, 0.6124)
 
     def test_calc_prwin(self):
         my_cards = ['3s', 'Qh']
@@ -30,7 +30,7 @@ class TestHand(unittest.TestCase):
         my_cards = ['5h', 'Kd']
         cards_on_table = ['Kh', 'Js', '2c', 'Qs']
         result = Hand.calc_versus_prwin(my_cards, cards_on_table)
-        self.assertAlmostEqual(result, 0.800, delta=0.01)
+        self.assertAlmostEqual(result, 0.8608, delta=0.01)
 
     def test_calc_hand_potential(self):
         my_cards = ['5h', 'Kd']

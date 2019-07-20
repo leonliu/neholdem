@@ -1,22 +1,26 @@
 from pyholdem.core.dealer import Dealer
 from pyholdem.core.table import Table
 from pyholdem.core.player import Player
-from uuid import uuid4
+from pyholdem.utils.message import Dispatcher
 
 class Game():
 
     def __init__(self):
         self.tables = {}
+        self._dispatcher = Dispatcher()
+
+    @property
+    def dispatcher(self):
+        return self._dispatcher
 
     def create_table(self, blind_amount):
         if blind_amount <= 0:
             raise ValueError(f'Invalid blind amount!')
 
-        table = Table(blind_amount)
+        table = Table(blind_amount, self._dispatcher)
         table.set_dealer(Dealer(table, blind_amount))
-        table_id = uuid4().hex
-        self.tables[table_id] = table
-        return table_id
+        self.tables[table.table_id] = table
+        return table.table_id
 
     def register_player(self, table_id, name, impl, stack):
         table = self.tables[table_id]

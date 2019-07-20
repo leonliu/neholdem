@@ -1,4 +1,4 @@
-from pyholdem.core.game import Game
+from pyholdem.core.game import Game as Internal
 
 
 def setup_config(max_hand, stack, blind_amount):
@@ -7,7 +7,7 @@ def setup_config(max_hand, stack, blind_amount):
 
 def start(config):
     config.validate()
-    game = Game()
+    game = Internal()
 
     table = game.create_table(config.blind_amount)
     for k, v in config.players:
