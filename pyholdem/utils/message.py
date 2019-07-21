@@ -63,9 +63,10 @@ class Message(object):
         return cls(Constants.MsgType.GAME_CLOSE, data)
 
     @classmethod
-    def _create_hand_start(cls, hand, players):
+    def _create_hand_start(cls, table, hand, players):
         schema = schemas.SchemaPlayer(many=True)
         data = {
+            'table': table,
             'hand': hand,
             'players': schema.dump(players).data
         }
@@ -174,11 +175,11 @@ class Dispatcher():
         self._map[address] = receiver
 
     def dispatch(self, message, address=None, sync=False):
-        if message.code < 200:
+        if message.code.value < 200:
             # broadcasting
             for receiver in self._map.values():
                 receiver.received_message(message)
-        elif message.code < Constants.MsgType.DECLARE_ACTION:
+        elif message.code.value < 400:
             if sync:
                 return self._map[address].received_message(message)
             else:

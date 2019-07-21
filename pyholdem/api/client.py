@@ -5,8 +5,8 @@ from pyholdem.api.constants import Constants
 class Client(ABC):
 
     def __init__(self):
+        self._uuid = None
         self._table_id = None
-        self._player_id = None
         self._table = None
 
     def set_table(self, t):
@@ -19,6 +19,8 @@ class Client(ABC):
             self.game_close(msg.data['hands_played'], msg.data['players'])
         elif msg.code == Constants.MsgType.HAND_START:
             self.hand_start(msg.data['hand'], msg.data['players'])
+        elif msg.code == Constants.MsgType.HAND_FINISH:
+            self.hand_finish(msg.data['hand'], msg.data['winners'])
         elif msg.code == Constants.MsgType.ROUND_START:
             board = [x['value'] for x in msg.data['community_cards']]
             self.round_start(msg.data['name'], board)
@@ -35,12 +37,12 @@ class Client(ABC):
                 msg.data['table_id'], msg.data['uuid'], msg.data['player'])
         elif msg.code == Constants.MsgType.DEAL_HOLECARD:
             hole = [x['value'] for x in msg.data['cards']]
-            self.hole_cards_dealed(msg.data['uuid'], msg.data['cards'])
+            self.hole_cards_dealed(msg.data['uuid'], hole)
         elif msg.code == Constants.MsgType.PLAYER_OUT:
             self.player_out(msg.data['table_id'],
                             msg.data['uuid'], msg.data['player'])
         elif msg.code == Constants.MsgType.ASK_ACTION:
-            self.ask_action(msg.data['uuid'], msg.data['options'])
+            return self.ask_action(msg.data['uuid'], msg.data['options'])
         else:
             print(msg.code, msg.data)
 
@@ -51,9 +53,9 @@ class Client(ABC):
             blind {int} -- small blind amount
             player_data {list} -- list of player data, example as below:
             [
-                {'position': 'sb', 'stack': 200, 'name': 'sb'}, 
-                {'position': 'bb', 'stack': 200, 'name': 'bb'}, 
-                {'position': 'utg', 'stack': 200, 'name': 'utg'}, 
+                {'position': 'sb', 'stack': 200, 'name': 'sb'},
+                {'position': 'bb', 'stack': 200, 'name': 'bb'},
+                {'position': 'utg', 'stack': 200, 'name': 'utg'},
                 {'position': 'btn', 'stack': 200, 'name': 'btn'}
             ]
         """
@@ -72,6 +74,18 @@ class Client(ABC):
         Arguments:
             hand {int} -- the hand number
             players {list} -- list of player data
+        """
+
+    def hand_finish(self, hand, winners):
+        """The method is called when a hand finishes.
+
+        Arguments:
+            hand {int} -- the hand number
+            winners {list} -- prize distributions, example as below:
+            [
+                {'name': 'fish', 'prize': 30},
+                {'name': 'hero', 'prize': 20}
+            ]
         """
 
     def round_start(self, street, community):
@@ -114,6 +128,8 @@ class Client(ABC):
             info {dict} -- player info, data format for example:
             {'position': 'sb', 'stack': 200, 'name': 'sb'}
         """
+        self._table_id = table
+        self._uuid = uuid
 
     def hole_cards_dealed(self, uuid, cards):
         """The method is called when the two hole cards are dealt to player. It
@@ -142,8 +158,8 @@ class Client(ABC):
             uuid {str} -- player uuid
             options {list} -- list of options, data format as below:
             [
-                {'amount': 0, 'name': 'fold'}, 
-                {'amount': 10, 'name': 'call'}, 
+                {'amount': 0, 'name': 'fold'},
+                {'amount': 10, 'name': 'call'},
                 {'amount': 20, 'name': 'raise'}
             ]
         """

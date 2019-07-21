@@ -1,4 +1,3 @@
-import random
 import os
 import json
 from collections import Counter
@@ -11,7 +10,7 @@ from pyholdem.api.range import Range
 from pyholdem.utils.evaluator import Evaluator
 
 
-class Hand(object):
+class Hand():
 
     # pre-loaded dictionary storing the preflop equities
     preflop_equity = {}

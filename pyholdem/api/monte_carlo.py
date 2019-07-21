@@ -5,7 +5,7 @@ from pyholdem.utils.evaluator import Evaluator
 from pyholdem.api.range import Range
 
 
-class Simulation(object):
+class Simulation():
     """Monte Carlo simulation for equity evaluation.
     """
 

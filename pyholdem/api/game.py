@@ -16,7 +16,7 @@ def start(config):
     game.start_table(table.table_id, config.max_hands)
 
 
-class TableConfig(object):
+class TableConfig():
 
     def __init__(self, max_hand, full_stack_buyin, blind_amount):
         self.players = {}
@@ -26,8 +26,9 @@ class TableConfig(object):
 
     def register_player(self, name, impl):
         if self.players[name.strip()]:
-            return f'Player {name} is already registered!'
+            return False
         self.players[name.strip()] = impl
+        return True
 
     def validate(self):
         if len(self.players) < 2:

@@ -4,13 +4,14 @@ from pyholdem.api.constants import Constants
 from pyholdem.core.action import Action
 
 
-class Player(object):
+class Player():
 
-    def __init__(self, initial_stack, name='fish'):
+    def __init__(self, initial_stack, name='hero'):
         self.name = name
         self.uuid = uuid.uuid4().hex
         self.stack = initial_stack
         self.position = Constants.Position.UNKNOWN
+        self.seat_num = -1
         self._paid_amount_of_hand = 0  # total paid amount in current hand
         self._paid_amount_of_round = 0  # total paid amount in current round
         self._balance = 0
@@ -50,7 +51,7 @@ class Player(object):
         self.hole_card = cards
 
     def hand_reset(self):
-        """Reset the states related to a hand of play.
+        """Reset the states related to a hand of play
         """
         self.hole_card.clear()
         self.position = Constants.Position.UNKNOWN
@@ -60,7 +61,7 @@ class Player(object):
         self._paid_amount_of_round = 0
 
     def round_reset(self):
-        """Reset the states related to a betting round.
+        """Reset the states related to a betting round
         """
         self._last_action = None
         self._paid_amount_of_round = 0
@@ -84,24 +85,31 @@ class Player(object):
 
         if option == Constants.Action.FOLD:
             self._active = False
-
         return action
 
     def is_allin(self):
+        """Checks if player is all-in
+        """
         return self._paid_amount_of_hand > 0 and self.stack == 0
 
     def is_active(self):
-        """Checks if player is active (not folded) or not. 
+        """Checks if player is active (not folded) or not
         """
         return self._active
 
     def is_smallblind(self):
+        """Checks if player is Small Blind
+        """
         return self.position == Constants.Position.SB
 
     def is_button(self):
+        """Checks if player is Button
+        """
         return self.position == Constants.Position.BTN
 
     def is_bigblind(self):
+        """Checks if player is Big Blind
+        """
         return self.position == Constants.Position.BB
 
     def is_busted(self, min_stack):
@@ -141,6 +149,9 @@ class Player(object):
         return True
 
     def matched_the_bet(self, bet_amount):
+        """Checks if the last action of player has matched the maximum bet
+        of ongoing round.
+        """
         if self._last_action and self._last_action.amount == bet_amount:
             return True
         return False

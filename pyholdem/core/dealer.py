@@ -23,6 +23,7 @@ class Dealer(object):
         self._send_player_in(player)
 
     def start_game(self, max_hands):
+        self._table.shift_button(move=False)
         players = self._table.get_active_players()
         self._send_game_start(players)
 
@@ -79,7 +80,8 @@ class Dealer(object):
             if not resp:
                 continue
 
-            action = self._apply_action_declare(bet_round, player, resp, options)
+            action = self._apply_action_declare(
+                bet_round, player, resp, options)
             if not action:
                 continue
 
@@ -156,7 +158,8 @@ class Dealer(object):
 
         player = self._table.big_blind()
         amount = min(self._blind * 2, player.stack)
-        action = preflop.player_declared_action(player, Constants.Action.BLIND, amount)
+        action = preflop.player_declared_action(
+            player, Constants.Action.BLIND, amount)
         self._table.recorder.add_action_record(action, preflop.street)
 
     def _tapout_busted_players(self):
@@ -195,7 +198,8 @@ class Dealer(object):
         self._table.dispatcher.dispatch(msg)
 
     def _send_hand_start(self, hand_num, players):
-        msg = Message.create_message(Constants.MsgType.HAND_START, hand_num, players)
+        msg = Message.create_message(
+            Constants.MsgType.HAND_START, self._table.table_id, hand_num, players)
         self._table.dispatcher.dispatch(msg)
 
     def _send_hole_card_dealed(self, player, cards):
@@ -228,7 +232,8 @@ class Dealer(object):
         return self._table.dispatcher.dispatch(msg)
 
     def _send_hand_finish(self, hand_num, winners):
-        msg = Message.create_message(Constants.MsgType.HAND_FINISH, hand_num, winners)
+        msg = Message.create_message(
+            Constants.MsgType.HAND_FINISH, hand_num, winners)
         return self._table.dispatcher.dispatch(msg)
 
     def _send_player_out(self, player):

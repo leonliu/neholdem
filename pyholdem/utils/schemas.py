@@ -4,6 +4,8 @@ import pyholdem.api.constants as const
 
 
 class SchemaPlayer(Schema):
+    seat_num = fields.Int()
+    uuid = fields.Str()
     name = fields.Str()
     stack = fields.Int()
     position = EnumField(const.Constants.Position, use_name=True)
@@ -16,8 +18,7 @@ class SchemaAction(Schema):
 
 
 class SchemaCard(Schema):
-    value = fields.Function(lambda obj: str(
-        obj), deserialize=lambda value: value)
+    value = fields.Function(lambda obj: str(obj), deserialize=lambda value: value)
 
 
 class SchemaHand(Schema):

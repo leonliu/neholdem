@@ -20,14 +20,16 @@ class Seat(object):
         if self._player:
             raise 'Seat is occupied!'
         self._player = player
+        self._player.seat_num = self._number
 
     def leave(self, player):
         if self._player != player:
             raise 'player not on this seat!'
         self._player = None
+        player.seat_num = -1
 
     def is_empty(self):
-        return self._player == None
+        return self._player is None
 
     def hand_reset(self):
         if self._player:

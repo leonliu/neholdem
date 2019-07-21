@@ -1,12 +1,12 @@
-import pandas as pd
-import numpy as np
 import os
 import random
+import pandas as pd
+import numpy as np
 from pyholdem.api.constants import Constants
 from pyholdem.core.card import Card
 
 
-class Range(object):
+class Range():
 
     def __init__(self, street, position):
         if not isinstance(street, Constants.Street):

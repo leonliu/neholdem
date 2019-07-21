@@ -1,13 +1,10 @@
-import numpy as np
-from functools import reduce
-from collections import defaultdict
 from pyholdem.core.action import Action
 from pyholdem.api.constants import Constants
 
 
-class Round(object):
+class Round():
     """A betting round. The basic poker rule is: To open a betting, a minimum of
-    amount stake is required, which is no less than big blind size. To raise a 
+    amount stake is required, which is no less than big blind size. To raise a
     bet, the raised part must be at least equal to the amount of the previous
     bet or raise.
 
@@ -16,7 +13,7 @@ class Round(object):
     for part of the big blind, players to act must call the complete amount of
     the big blind to call. In preflop the BB is the FORCED bet.
 
-    For incomplete bet for raise, the 'full bet' rule is used, if the amount of 
+    For incomplete bet for raise, the 'full bet' rule is used, if the amount of
     an all-in bet is less than the minimum bet, or if the amount of an all-in raise
     is less than the full amount of the previous raise, it does not constitute
     a real raise, and therefore does NOT open the betting action. In these cases,
@@ -31,7 +28,7 @@ class Round(object):
     is $100, and a player goes all-in on the flop for 20, a player may fold, call
     20, or raise to at least a total of 120.
 
-    The fairness of the game is: In general, if you have only X chips left and 
+    The fairness of the game is: In general, if you have only X chips left and
     are all-in, I should be able to call you for X.
     """
 

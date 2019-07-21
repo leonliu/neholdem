@@ -8,7 +8,7 @@ from pyholdem.core.pot import Pot
 from pyholdem.api.constants import Constants
 
 
-class Table(object):
+class Table():
     """A poker table typically consists of between 2 and 9 players. The table
     has a maximum of 9 players.
     """
@@ -124,6 +124,7 @@ class Table(object):
         for hero in self._players:
             if hero.uuid == uuid:
                 return hero
+        return None
 
     def create_pot(self):
         return Pot(self._players)
@@ -153,6 +154,7 @@ class Table(object):
         for seat in self._seats:
             if not seat.is_empty():
                 return seat
+        return None
 
     def player_leave(self, player):
         """Player leaves the table. This could be happen only at the end of the game.
@@ -203,7 +205,7 @@ class Table(object):
                 return player
         return None
 
-    def shift_button(self):
+    def shift_button(self, move=True):
         """Shift the button position. This should be called before new hand starts.
         Players are arranged in betting order and the button position is always the
         last.
@@ -219,8 +221,9 @@ class Table(object):
             self._players[i].position = positions[i]
 
         # move the button to the end
-        btn = self._players.pop(0)
-        self._players.append(btn)
+        if move:
+            btn = self._players.pop(0)
+            self._players.append(btn)
 
     def first_player(self, street):
         """Which one is the first to bet. For non heads-up, on preflop round, the
@@ -309,7 +312,4 @@ class Table(object):
         """Checks if every player made all-in.
         """
         active_players = list(filter(lambda x: x.is_active(), self._players))
-        for player in active_players:
-            if not player.is_allin():
-                return False
-        return True 
+        return all(x.is_allin() for x in active_players)

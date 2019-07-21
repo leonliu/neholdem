@@ -11,7 +11,8 @@ from pyholdem.utils.message import Dispatcher
 
 class TestDealer(unittest.TestCase):
     def setUp(self):
-        self.table = Table(5, 4)
+        dispatcher = Mock(spec=Dispatcher)
+        self.table = Table(5, dispatcher, 4)
         self.btn = Player(200, 'btn')
         self.table.seat_player(self.btn)
         self.sb = Player(200, 'sb')
@@ -20,9 +21,8 @@ class TestDealer(unittest.TestCase):
         self.table.seat_player(self.bb)
         self.utg = Player(200, 'utg')
         self.table.seat_player(self.utg)
-        self.table._dispatcher = Mock(spec=Dispatcher)
 
-        self.dealer = Dealer(self.table, 5, )
+        self.dealer = Dealer(self.table, 5)
 
     def test_messages(self):
         self.table._dispatcher = Mock(spec=Dispatcher)

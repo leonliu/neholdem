@@ -1,5 +1,5 @@
 
-class Table(object):
+class Table():
 
     def __init__(self, core_impl):
         self._internal = core_impl
@@ -71,7 +71,7 @@ class Table(object):
 
     def get_total_pot(self):
         """Gets the total amount of pot of ongoing hand up to now.
-        
+
         Returns:
             int -- amount of pot
         """
@@ -79,7 +79,7 @@ class Table(object):
 
     def get_current_street(self):
         """Gets the current street.
-        
+
         Returns:
             Constants.Street -- steet
         """
@@ -87,7 +87,7 @@ class Table(object):
 
     def get_community_cards(self):
         """Gets the community cards of ongoing hand of play.
-        
+
         Returns:
             list -- list of card string
         """
