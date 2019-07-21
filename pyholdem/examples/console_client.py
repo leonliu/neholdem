@@ -21,7 +21,7 @@ class ConsoleClient(Client):
                 f"Seat {p_data['seat_num']}: {p_data['name']} (${p_data['stack']})")
 
         print("\n".join(info))
-        self._wait_input()
+        # self._wait_input()
 
     def game_close(self, hands_played, players):
         info = []
@@ -32,7 +32,7 @@ class ConsoleClient(Client):
                 f"Seat {p_data['seat_num']}: {p_data['name']} (${p_data['stack']})")
 
         print("\n".join(info))
-        self._wait_input()
+        # self._wait_input()
 
     def hand_start(self, hand, players):
         info = []
@@ -42,7 +42,7 @@ class ConsoleClient(Client):
                 f"Seat {p_data['seat_num']}: {p_data['name']} (${p_data['stack']})")
 
         print("\n".join(info))
-        self._wait_input()
+        # self._wait_input()
 
     def hand_finish(self, hand, winners):
         info = []
@@ -50,39 +50,39 @@ class ConsoleClient(Client):
         for w in winners:
             info.append(f"{w['name']} collected {w['prize']}")
         print("\n".join(info))
-        self._wait_input()
+        # self._wait_input()
 
     def round_start(self, street, community):
         if community:
             print(f"*** {street.upper()} *** [{', '.join(community)}]")
         else:
             print(f"*** {street.upper()} ***")
-        self._wait_input()
+        # self._wait_input()
 
     def player_taken_action(self, name, action):
         if action['amount'] > 0:
             print(f"{name}: {action['name']}s {action['amount']}")
         else:
             print(f"{name}: {action['name']}s")
-        self._wait_input()
+        # self._wait_input()
 
     def show_down(self, player, hole, board, hand):
         print(f"{player}: shows [{', '.join(hole)}] ({', '.join(hand)})")
-        self._wait_input()
+        # self._wait_input()
 
     def player_registered(self, table, uuid, info):
         print(
             f"Player {info['name']} (#{uuid}): join table #{table} with stack ${info['stack']}")
-        self._wait_input()
+        # self._wait_input()
 
-    def hole_cards_dealed(self, uuid, cards):
+    def hole_cards_dealed(self, player, cards):
         print("*** HOLE CARDS ***")
-        print(f"Dealt to player #{uuid}: [{', '.join(cards)}]")
-        self._wait_input()
+        print(f"Dealt to {player}: [{', '.join(cards)}]")
+        # self._wait_input()
 
     def player_out(self, table, uuid, info):
         print(f"Player {info['name']} (#{uuid}): leave table #{table}")
-        self._wait_input()
+        # self._wait_input()
 
     def ask_action(self, uuid, options):
         allowed_actions = []

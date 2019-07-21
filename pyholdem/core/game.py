@@ -23,7 +23,7 @@ class Game():
         return table
 
     def register_player(self, utid, name, impl, stack):
-        table = self.tables[utid]
+        table = self.tables.get(utid)
         if not table:
             raise ValueError(f'No table with id: {utid}')
         if not name:
@@ -43,7 +43,7 @@ class Game():
         if max_hands <= 0:
             raise ValueError(f'Invalid number of hands: {max_hands}')
 
-        table = self.tables[utid]
+        table = self.tables.get(utid)
         if not table:
             raise ValueError(f'No table with id: {utid}')
 

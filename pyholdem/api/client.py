@@ -37,7 +37,7 @@ class Client(ABC):
                 msg.data['table_id'], msg.data['uuid'], msg.data['player'])
         elif msg.code == Constants.MsgType.DEAL_HOLECARD:
             hole = [x['value'] for x in msg.data['cards']]
-            self.hole_cards_dealed(msg.data['uuid'], hole)
+            self.hole_cards_dealed(msg.data['player_name'], hole)
         elif msg.code == Constants.MsgType.PLAYER_OUT:
             self.player_out(msg.data['table_id'],
                             msg.data['uuid'], msg.data['player'])
@@ -131,12 +131,12 @@ class Client(ABC):
         self._table_id = table
         self._uuid = uuid
 
-    def hole_cards_dealed(self, uuid, cards):
+    def hole_cards_dealed(self, player, cards):
         """The method is called when the two hole cards are dealt to player. It
         is suggested to store the hole cards information for later usage.
 
         Arguments:
-            uuid {str} -- player uuid
+            player {str} -- player name
             cards {list} -- list of two hole card strings
         """
 

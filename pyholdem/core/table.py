@@ -115,7 +115,8 @@ class Table():
         return self._recorder
 
     def set_dealer(self, dealer):
-        self._dealer = weakref.proxy(dealer)
+        # self._dealer = weakref.proxy(dealer)
+        self._dealer = dealer
 
     def get_dealer(self):
         return self._dealer

@@ -121,10 +121,10 @@ class Message(object):
         return cls(Constants.MsgType.PLAYER_IN, data)
 
     @classmethod
-    def _create_deal_holecard(cls, uuid, cards):
+    def _create_deal_holecard(cls, name, cards):
         schema = schemas.SchemaCard(many=True)
         data = {
-            'uuid': uuid,
+            'player_name': name,
             'cards': schema.dump(cards).data
         }
         return cls(Constants.MsgType.DEAL_HOLECARD, data)

@@ -154,12 +154,16 @@ class Dealer(object):
         player = self._table.small_blind()
         action = preflop.player_declared_action(
             player, Constants.Action.BLIND, self._blind)
+
+        self._send_notify_action(player, action)
         self._table.recorder.add_action_record(action, preflop.street)
 
         player = self._table.big_blind()
         amount = min(self._blind * 2, player.stack)
         action = preflop.player_declared_action(
             player, Constants.Action.BLIND, amount)
+
+        self._send_notify_action(player, action)
         self._table.recorder.add_action_record(action, preflop.street)
 
     def _tapout_busted_players(self):
@@ -204,7 +208,7 @@ class Dealer(object):
 
     def _send_hole_card_dealed(self, player, cards):
         msg = Message.create_message(
-            Constants.MsgType.DEAL_HOLECARD, player.uuid, cards)
+            Constants.MsgType.DEAL_HOLECARD, player.name, cards)
         self._table.dispatcher.dispatch(msg, player.uuid)
 
     def _send_round_start(self, street, community_cards):

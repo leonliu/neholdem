@@ -10,10 +10,10 @@ def start(config):
     config.validate()
     game = Game()
     table = game.create_table(config.blind_amount)
-    for k, v in config.players:
-        if game.register_player(table, k, v, config.stack):
+    for k, v in config.players.items():
+        if game.register_player(table.table_id, k, v, config.stack):
             v.set_table(TableWrapper(table))
-    game.start_table(table.table_id, config.max_hands)
+    game.start_table(table.table_id, config.max_hand)
 
 
 class TableConfig():
@@ -25,7 +25,7 @@ class TableConfig():
         self.stack = full_stack_buyin
 
     def register_player(self, name, impl):
-        if self.players[name.strip()]:
+        if self.players.get(name.strip()):
             return False
         self.players[name.strip()] = impl
         return True
