@@ -76,15 +76,15 @@ class Player():
         self._balance += amount
 
     def take_action(self, option, amount=0):
-        self.stack -= (amount - self._paid_amount_of_round)
-        self._balance -= (amount - self._paid_amount_of_round)
-        self._paid_amount_of_hand += (amount - self._paid_amount_of_round)
-        self._paid_amount_of_round = amount
+        if amount > 0:
+            self.stack -= (amount - self._paid_amount_of_round)
+            self._balance -= (amount - self._paid_amount_of_round)
+            self._paid_amount_of_hand += (amount - self._paid_amount_of_round)
+            self._paid_amount_of_round = amount
+        
         action = Action(self, option, amount, self.stack == 0)
         self._last_action = action
-
-        if option == Constants.Action.FOLD:
-            self._active = False
+        self._active = not (option == Constants.Action.FOLD)
         return action
 
     def is_allin(self):

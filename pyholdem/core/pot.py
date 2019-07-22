@@ -24,13 +24,19 @@ class Pot(object):
           }
         """
         prize_map = defaultdict(list)
-        for pot in self._pots:
-            winners = self._decide_winners_for_pot(pot, community_cards)
-            prize = int(pot['amount'] / len(winners))
-            for w, _, h in winners:
-                prize_map[w] = prize_map.get(w, [0, None])
-                prize_map[w][0] += prize
-                prize_map[w][1] = h
+        active_players = [p for p in self._players if p.is_active()]
+        if len(active_players) == 1 or not community_cards:
+            prize = self.calc_pot_amount(self._players)
+            prize_map[active_players[0]] = [prize, active_players[0].hole_card]
+        else:
+            for pot in self._pots:
+                winners = self._decide_winners_for_pot(pot, community_cards)
+                prize = int(pot['amount'] / len(winners))
+                for w, _, h in winners:
+                    prize_map[w] = prize_map.get(w, [0, None])
+                    prize_map[w][0] += prize
+                    prize_map[w][1] = h
+        
         return prize_map
 
     def display(self):

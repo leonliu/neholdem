@@ -105,11 +105,14 @@ class Dealer(object):
         option = Constants.Action[declare['action'].upper()]
         amount = declare['amount']
         total = amount + player.paid_amount_of_round
+        if option in [Constants.Action.CHECK, Constants.Action.FOLD]:
+            total = 0
 
+        action = None
         if self._verify_player_action(player, option, amount, allowed_options):
             action = bet_round.player_declared_action(player, option, total)
             self._table.recorder.add_action_record(action, bet_round.street)
-            return action
+        return action
 
     def _deal_hole_card(self, players):
         for p in players:
@@ -181,8 +184,7 @@ class Dealer(object):
             return False
 
         if option in [Constants.Action.CHECK, Constants.Action.FOLD]:
-            if amount != 0:
-                return False
+            return amount == 0
 
         # do not need to check stack here, when we gived the options suggestion, the
         # stack is already considered.

@@ -8,7 +8,8 @@ class CallStation(Client):
         for option in options:
             if option['name'] == Constants.Action.CHECK.name.lower():
                 return {"action": option['name'], "amount": option['amount']}
-            elif option['name'] == Constants.Action.CALL.name.lower():
+            if option['name'] == Constants.Action.CALL.name.lower():
                 return {"action": option['name'], "amount": option['amount']}
-            else:
-                return {"action": 'fold', "amount": 0}
+            if option['name'] == Constants.Action.BET.name.lower():
+                return {"action": option['name'], "amount": option['amount']}
+            return {"action": 'fold', "amount": 0}

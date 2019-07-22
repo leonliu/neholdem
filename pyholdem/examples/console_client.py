@@ -36,7 +36,7 @@ class ConsoleClient(Client):
 
     def hand_start(self, hand, players):
         info = []
-        info.append(f"Texas Hold'em Hand # {hand} start ...")
+        info.append(f"\n\nTexas Hold'em Hand # {hand} start ...")
         for p_data in players:
             info.append(
                 f"Seat {p_data['seat_num']}: {p_data['name']} (${p_data['stack']})")
@@ -88,7 +88,8 @@ class ConsoleClient(Client):
         allowed_actions = []
         for option in options:
             abbrevation = self.abbrevation_map[option['name']]
-            allowed_actions.append((abbrevation, option['name'], option['amount']))
+            allowed_actions.append(
+                (abbrevation, option['name'], option['amount']))
         decision = self._wait_action(allowed_actions)
         amount = decision[0][2]
         if decision[0][1] == Constants.Action.BET.name.lower() or \
@@ -103,9 +104,6 @@ class ConsoleClient(Client):
     def _wait_action(self, allowed_actions):
         abbrevs_n_names = reduce(
             lambda x, y: x + [f"{y[0]}<{y[1]}>"], allowed_actions, [])
-        for t in allowed_actions:
-            abbrevs_n_names.append(f"{t[0]}<{t[1]}>")
-
         decision = input(
             "enter action [" + ', '.join(abbrevs_n_names) + "]:\n>> ")
 
@@ -116,7 +114,7 @@ class ConsoleClient(Client):
         return list(filter(lambda x: x[0] == decision, allowed_actions))
 
     def _wait_amount(self, valid_amount):
-        post = input(f"amount ()>= {valid_amount}): ")
+        post = input(f"amount (>= {valid_amount}): ")
         try:
             amount = int(post)
         except ValueError:
