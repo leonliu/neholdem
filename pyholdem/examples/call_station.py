@@ -4,12 +4,19 @@ from pyholdem.api.constants import Constants
 
 class CallStation(Client):
 
-    def ask_action(self, uuid, options):
+    def ask_action(self, uuid, max_amount, options):
+        action = None
         for option in options:
             if option['name'] == Constants.Action.CHECK.name.lower():
-                return {"action": option['name'], "amount": option['amount']}
+                action = {"action": option['name'], "amount": option['amount']}
+                break
             if option['name'] == Constants.Action.CALL.name.lower():
-                return {"action": option['name'], "amount": option['amount']}
+                action = {"action": option['name'], "amount": option['amount']}
+                break
             if option['name'] == Constants.Action.BET.name.lower():
-                return {"action": option['name'], "amount": option['amount']}
-            return {"action": 'fold', "amount": 0}
+                action = {"action": option['name'], "amount": option['amount']}
+                break
+
+        if not action:
+            action = {"action": 'fold', "amount": 0}
+        return action

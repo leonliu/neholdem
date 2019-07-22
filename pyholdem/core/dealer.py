@@ -205,7 +205,7 @@ class Dealer(object):
 
     def _send_hand_start(self, hand_num, players):
         msg = Message.create_message(
-            Constants.MsgType.HAND_START, self._table.table_id, hand_num, players)
+            Constants.MsgType.HAND_START, self._table, hand_num, players)
         self._table.dispatcher.dispatch(msg)
 
     def _send_hole_card_dealed(self, player, cards):
@@ -220,7 +220,7 @@ class Dealer(object):
 
     def _send_action_request(self, player, options):
         msg = Message.create_message(
-            Constants.MsgType.ASK_ACTION, player.uuid, options)
+            Constants.MsgType.ASK_ACTION, player.uuid, player.stack, options)
         return self._table.dispatcher.dispatch(msg, player.uuid, sync=True)
 
     def _send_notify_action(self, player, action):

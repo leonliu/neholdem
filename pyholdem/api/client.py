@@ -5,12 +5,12 @@ from pyholdem.api.constants import Constants
 class Client(ABC):
 
     def __init__(self):
-        self._uuid = None
-        self._table_id = None
-        self._table = None
+        self.uuid = None
+        self.table_id = None
+        self.table = None
 
     def set_table(self, t):
-        self._table = t
+        self.table = t
 
     def received_message(self, msg):
         if msg.code == Constants.MsgType.GAME_START:
@@ -18,7 +18,7 @@ class Client(ABC):
         elif msg.code == Constants.MsgType.GAME_CLOSE:
             self.game_close(msg.data['hands_played'], msg.data['players'])
         elif msg.code == Constants.MsgType.HAND_START:
-            self.hand_start(msg.data['hand'], msg.data['players'])
+            self.hand_start(msg.data['table'], msg.data['hand'], msg.data['players'])
         elif msg.code == Constants.MsgType.HAND_FINISH:
             self.hand_finish(msg.data['hand'], msg.data['winners'])
         elif msg.code == Constants.MsgType.ROUND_START:
@@ -42,7 +42,7 @@ class Client(ABC):
             self.player_out(msg.data['table_id'],
                             msg.data['uuid'], msg.data['player'])
         elif msg.code == Constants.MsgType.ASK_ACTION:
-            return self.ask_action(msg.data['uuid'], msg.data['options'])
+            return self.ask_action(msg.data['uuid'], msg.data['max_amount'], msg.data['options'])
         else:
             print(msg.code, msg.data)
 
@@ -68,10 +68,11 @@ class Client(ABC):
             players {list} -- list of player data.
         """
 
-    def hand_start(self, hand, players):
+    def hand_start(self, table, hand, players):
         """The method is called when a hand starts.
 
         Arguments:
+            table {dict}  -- the table data
             hand {int} -- the hand number
             players {list} -- list of player data
         """
@@ -104,7 +105,7 @@ class Client(ABC):
         Arguments:
             name {str} -- player's name
             action {dict} -- the action info, data format for example:
-            {'amount': 10, 'name': 'call'}
+            {'amount': 10, 'name': 'call', 'allin': False}
         """
 
     def show_down(self, player, hole, board, hand):
@@ -128,8 +129,8 @@ class Client(ABC):
             info {dict} -- player info, data format for example:
             {'position': 'sb', 'stack': 200, 'name': 'sb'}
         """
-        self._table_id = table
-        self._uuid = uuid
+        self.table_id = table
+        self.uuid = uuid
 
     def hole_cards_dealed(self, player, cards):
         """The method is called when the two hole cards are dealt to player. It
@@ -150,12 +151,13 @@ class Client(ABC):
         """
 
     @abstractmethod
-    def ask_action(self, uuid, options):
+    def ask_action(self, uuid, max_amount, options):
         """The method is called when the player is inquired to declare action.
         This method MUST be implemented as it is the place you have fun!
 
         Arguments:
             uuid {str} -- player uuid
+            max_amount {int} -- maximum possible bet amount
             options {list} -- list of options, data format as below:
             [
                 {'amount': 0, 'name': 'fold'},

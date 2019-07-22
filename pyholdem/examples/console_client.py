@@ -12,6 +12,10 @@ class ConsoleClient(Client):
         Constants.Action.FOLD.name.lower(): 'f'
     }
 
+    def __init__(self):
+        super(ConsoleClient, self).__init__()
+        self.position = None
+
     def game_start(self, blind, player_data):
         info = []
         info.append(
@@ -34,9 +38,11 @@ class ConsoleClient(Client):
         print("\n".join(info))
         # self._wait_input()
 
-    def hand_start(self, hand, players):
+    def hand_start(self, table, hand, players):
         info = []
-        info.append(f"\n\nTexas Hold'em Hand # {hand} start ...")
+        info.append(f"\nTexas Hold'em Hand # {hand} start ...")
+        info.append(
+            f"Table #{table['table_id']} {table['max_seats']}-max Seat #{table['button']} is button")
         for p_data in players:
             info.append(
                 f"Seat {p_data['seat_num']}: {p_data['name']} (${p_data['stack']})")
@@ -84,7 +90,7 @@ class ConsoleClient(Client):
         print(f"Player {info['name']} (#{uuid}): leave table #{table}")
         # self._wait_input()
 
-    def ask_action(self, uuid, options):
+    def ask_action(self, uuid, max_amount, options):
         allowed_actions = []
         for option in options:
             abbrevation = self.abbrevation_map[option['name']]
@@ -94,7 +100,7 @@ class ConsoleClient(Client):
         amount = decision[0][2]
         if decision[0][1] == Constants.Action.BET.name.lower() or \
                 decision[0][1] == Constants.Action.RAISE.name.lower():
-            amount = self._wait_amount(decision[0][2])
+            amount = self._wait_amount(max_amount, decision[0][2])
 
         return {"action": decision[0][1], "amount": amount}
 
@@ -113,16 +119,16 @@ class ConsoleClient(Client):
 
         return list(filter(lambda x: x[0] == decision, allowed_actions))
 
-    def _wait_amount(self, valid_amount):
-        post = input(f"amount (>= {valid_amount}): ")
+    def _wait_amount(self, max_amount, min_amount):
+        post = input(f"amount [{min_amount}, {max_amount}]: ")
         try:
             amount = int(post)
         except ValueError:
             input("a number is expected, try again ...")
-            return self._wait_amount(valid_amount)
+            return self._wait_amount(max_amount, min_amount)
 
-        if amount < valid_amount:
+        if amount < min_amount or amount > max_amount:
             input('invalid amount, try again ...')
-            return self._wait_amount(valid_amount)
+            return self._wait_amount(max_amount, min_amount)
 
         return amount

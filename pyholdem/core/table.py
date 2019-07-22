@@ -206,6 +206,14 @@ class Table():
                 return player
         return None
 
+    def button(self):
+        """Returns the player at button position.
+        """
+        for player in self._players:
+            if player.position == Constants.Position.BTN:
+                return player
+        return None
+
     def shift_button(self, move=True):
         """Shift the button position. This should be called before new hand starts.
         Players are arranged in betting order and the button position is always the

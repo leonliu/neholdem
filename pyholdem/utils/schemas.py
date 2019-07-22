@@ -10,11 +10,17 @@ class SchemaPlayer(Schema):
     stack = fields.Int()
     position = EnumField(const.Constants.Position, use_name=True)
 
+class SchemaTable(Schema):
+    table_id = fields.Str(attribute='_table_id')
+    blind = fields.Int(attribute='_blind')
+    max_seats = fields.Function(lambda obj: len(obj.seats))
+    button = fields.Function(lambda obj: obj.button().seat_num)
+
 
 class SchemaAction(Schema):
-    name = EnumField(const.Constants.Action,
-                     use_name=True, attribute='_option')
+    name = EnumField(const.Constants.Action, use_name=True, attribute='_option')
     amount = fields.Int(attribute='_amount')
+    allin = fields.Bool(attribute='_allin')
 
 
 class SchemaCard(Schema):

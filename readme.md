@@ -8,7 +8,7 @@
 
     ```python
     # 该方法是要求动作声明的回调，在这个方法内实现所有下注动作
-    def ask_action(self, uuid, options):
+    def ask_action(self, uuid, max_amount, options):
     ```
 
 以下方法可选实现：

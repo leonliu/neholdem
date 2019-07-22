@@ -65,8 +65,9 @@ class Message(object):
     @classmethod
     def _create_hand_start(cls, table, hand, players):
         schema = schemas.SchemaPlayer(many=True)
+        schema_table = schemas.SchemaTable(exclude=('blind',))
         data = {
-            'table': table,
+            'table': schema_table.dump(table).data,
             'hand': hand,
             'players': schema.dump(players).data
         }
@@ -149,10 +150,11 @@ class Message(object):
         return cls(Constants.MsgType.PLAYER_OUT, data)
 
     @classmethod
-    def _create_ask_action(cls, uuid, action_options):
-        schema = schemas.SchemaAction(many=True)
+    def _create_ask_action(cls, uuid, max_amount, action_options):
+        schema = schemas.SchemaAction(many=True, only=('name', 'amount'))
         data = {
             'uuid': uuid,
+            'max_amount': max_amount,
             'options': schema.dump(action_options).data
         }
         return cls(Constants.MsgType.ASK_ACTION, data)
