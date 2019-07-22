@@ -50,6 +50,7 @@
     ```python
     form pyholdem.api.game import *
 
+    # 创建一个牌局配置，100手牌，10/20大小盲，100个BB买入（即2000筹码）
     config = TableConfig(100, 2000, 10)
     
     # 注册机器人，加入自定义实现的机器人为SharkBot，另外有两个FishBot和ConsolePlayer
@@ -63,7 +64,7 @@
 
 3. 运行机器人
 
-完成配置后，打开terminal，运行'python3 your_file.py
+完成配置后，打开terminal，运行'python3 your_file.py'
 
 ## advanced usage
 
