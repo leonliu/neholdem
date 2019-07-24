@@ -7,7 +7,7 @@ config = setup_config(100, 200, 5)
 hero = ConsoleClient()
 villain = CallStation() 
 config.register_player('hero', hero)
-config.register_player('villian', villain)
+config.register_player('villain', villain)
 
 if __name__ == '__main__':
     start(config)

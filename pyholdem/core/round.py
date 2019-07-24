@@ -165,12 +165,6 @@ class Round():
             # player has all-in
             return False
 
-        # in preflop, no one raises the big blind, big blind can raise or check
-        if player.is_bigblind() and self._street == Constants.Street.PREFLOP:
-            if player.last_action and player.last_action.is_force_blind():
-                if player.matched_the_bet(self._max_bet_amount):
-                    return False
-
         return True
 
     def _can_player_open_bet(self, player):
@@ -193,6 +187,12 @@ class Round():
         """
         if self._max_bet_amount == 0:
             return (False, 0)
+
+        # in preflop, no one raises the big blind, big blind can fold, raise or check
+        if player.is_bigblind() and self._street == Constants.Street.PREFLOP:
+            if player.last_action and player.last_action.is_force_blind():
+                if player.matched_the_bet(self._max_bet_amount):
+                    return (True, self._min_raise_required)
 
         # when we ask next player on the table, whether the player has matched
         # the bet, or folded, or all-in is checked. Anyway we make double check
@@ -262,7 +262,7 @@ class Round():
           * players before him folds
           * players before him checks
         """
-        # in preflop, no one raises the big blind, big blind can raise or check
+        # in preflop, no one raises the big blind, big blind can fold, raise or check
         if player.is_bigblind() and self._street == Constants.Street.PREFLOP:
             if player.last_action and player.last_action.is_force_blind():
                 if player.matched_the_bet(self._max_bet_amount):
