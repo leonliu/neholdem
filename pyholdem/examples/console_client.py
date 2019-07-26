@@ -33,7 +33,7 @@ class ConsoleClient(Client):
             f"**** Game Finish: Hands Played ({hands_played}) ****")
         for p_data in players:
             info.append(
-                f"Seat {p_data['seat_num']}: {p_data['name']} (${p_data['stack']})")
+                f"Seat {p_data['seat_num']}: {p_data['name']} Stack(${p_data['stack']}) Balance(${p_data['balance']})")
 
         print("\n".join(info))
         # self._wait_input()
@@ -45,7 +45,7 @@ class ConsoleClient(Client):
             f"Table #{table['table_id']} {table['max_seats']}-max Seat #{table['button']} is button")
         for p_data in players:
             info.append(
-                f"Seat {p_data['seat_num']}: {p_data['name']} (${p_data['stack']})")
+                f"Seat {p_data['seat_num']} [{p_data['position'].upper()}]: {p_data['name']} (${p_data['stack']})")
 
         print("\n".join(info))
         # self._wait_input()
@@ -76,9 +76,9 @@ class ConsoleClient(Client):
         print(f"{player}: shows [{', '.join(hole)}] ({', '.join(hand)})")
         # self._wait_input()
 
-    def player_registered(self, table, uuid, info):
+    def player_registered(self, table, player):
         print(
-            f"Player {info['name']} (#{uuid}): join table #{table} with stack ${info['stack']}")
+            f"Player {player['name']} (#{player['uuid']}): join table #{table} with stack ${player['stack']}")
         # self._wait_input()
 
     def hole_cards_dealed(self, player, cards):
@@ -86,11 +86,11 @@ class ConsoleClient(Client):
         print(f"Dealt to {player}: [{', '.join(cards)}]")
         # self._wait_input()
 
-    def player_out(self, table, uuid, info):
-        print(f"Player {info['name']} (#{uuid}): leave table #{table}")
+    def player_out(self, table, player):
+        print(f"Player {player['name']} (#{player['uuid']}): leave table #{table}")
         # self._wait_input()
 
-    def ask_action(self, uuid, max_amount, options):
+    def ask_action(self, context, options):
         allowed_actions = []
         for option in options:
             abbrevation = self.abbrevation_map[option['name']]
@@ -100,7 +100,7 @@ class ConsoleClient(Client):
         amount = decision[0][2]
         if decision[0][1] == Constants.Action.BET.name.lower() or \
                 decision[0][1] == Constants.Action.RAISE.name.lower():
-            amount = self._wait_amount(max_amount, decision[0][2])
+            amount = self._wait_amount(context['stack'], decision[0][2])
 
         return {"action": decision[0][1], "amount": amount}
 

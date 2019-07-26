@@ -3,12 +3,23 @@ from pyholdem.utils.marshmallow_ext import EnumField
 import pyholdem.api.constants as const
 
 
+class SchemaAction(Schema):
+    name = EnumField(const.Constants.Action,
+                     use_name=True, attribute='_option')
+    amount = fields.Int(attribute='_amount')
+    allin = fields.Bool(attribute='_allin')
+
+
 class SchemaPlayer(Schema):
-    seat_num = fields.Int()
-    uuid = fields.Str()
     name = fields.Str()
     stack = fields.Int()
+    uuid = fields.Str()
     position = EnumField(const.Constants.Position, use_name=True)
+    seat_num = fields.Int()
+    paid_amount = fields.Int(attribute='_paid_amount_of_hand')
+    balance = fields.Int(attribute='_balance')
+    las_action = fields.Nested(SchemaAction, only=['name', 'amount'], attribute='_last_action')
+
 
 class SchemaTable(Schema):
     table_id = fields.Str(attribute='_table_id')
@@ -17,14 +28,9 @@ class SchemaTable(Schema):
     button = fields.Function(lambda obj: obj.button().seat_num)
 
 
-class SchemaAction(Schema):
-    name = EnumField(const.Constants.Action, use_name=True, attribute='_option')
-    amount = fields.Int(attribute='_amount')
-    allin = fields.Bool(attribute='_allin')
-
-
 class SchemaCard(Schema):
-    value = fields.Function(lambda obj: str(obj), deserialize=lambda value: value)
+    value = fields.Function(lambda obj: str(
+        obj), deserialize=lambda value: value)
 
 
 class SchemaHand(Schema):

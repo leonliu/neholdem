@@ -1,10 +1,5 @@
-pyholdem/core/__pycache__/dealer.cpython-37.pyc
-pyholdem/core/__pycache__/player.cpython-37.pyc
-pyholdem/core/__pycache__/pot.cpython-37.pyc
-pyholdem/core/__pycache__/round.cpython-37.pyc
-pyholdem/examples/__pycache__/console_client.cpython-37.pyc
-pyholdem/examples/__pycache__/call_station.cpython-37.pyc
-pyholdem/utils/__pycache__/schemas.cpython-37.pyc
-pyholdem/utils/__pycache__/message.cpython-37.pyc
-pyholdem/api/__pycache__/client.cpython-37.pyc
-pyholdem/core/__pycache__/round.cpython-37.pyc
+pyholdem/core/__pycache__/**
+pyholdem/examples/__pycache__/**
+pyholdem/utils/__pycache__/**
+pyholdem/api/__pycache__/**
+pyholdem/tests/__pycache__/**

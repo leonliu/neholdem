@@ -4,7 +4,14 @@ from pyholdem.api.constants import Constants
 
 class CallStation(Client):
 
-    def ask_action(self, uuid, max_amount, options):
+    def ask_action(self, context, options):
+        print(options)
+        # stack = context['stack']
+        # position = context['position']
+        # paid_amount = context['paid_amount']
+        # last_action = context['last_action']['name']
+        # last_action_amount = context['last_action']['amount']
+
         action = None
         for option in options:
             if option['name'] == Constants.Action.CHECK.name.lower():

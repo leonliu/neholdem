@@ -75,10 +75,11 @@ class TestDealer(unittest.TestCase):
             Action(self.utg, Constants.Action.CALL, 10),
             Action(self.utg, Constants.Action.RAISE, 20)
         ]
+        self.utg.take_action(Constants.Action.CALL, 20)
         self.dealer._send_action_request(self.utg, options)
 
         def check_notify_action(msg):
-            # msg.display()
+            msg.display()
             self.assertEqual(msg.code, Constants.MsgType.NOTIFY_ACTION)
 
         self.table.dispatcher.dispatch.side_effect = check_notify_action
@@ -86,7 +87,7 @@ class TestDealer(unittest.TestCase):
             self.utg, Action(self.utg, Constants.Action.CALL, 10))
 
         def check_show_down(msg):
-            # msg.display()
+            msg.display()
             self.assertEqual(msg.code, Constants.MsgType.SHOW_DOWN)
 
         self.sb.add_hole_card([Card('5s'), Card('6s')])

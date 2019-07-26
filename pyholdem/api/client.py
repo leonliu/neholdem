@@ -33,16 +33,14 @@ class Client(ABC):
             hand = [x['value'] for x in msg.data['hand']]
             self.show_down(msg.data['player_name'], hole, board, hand)
         elif msg.code == Constants.MsgType.PLAYER_IN:
-            self.player_registered(
-                msg.data['table_id'], msg.data['uuid'], msg.data['player'])
+            self.player_registered(msg.data['table_id'], msg.data['player'])
         elif msg.code == Constants.MsgType.DEAL_HOLECARD:
             hole = [x['value'] for x in msg.data['cards']]
             self.hole_cards_dealed(msg.data['player_name'], hole)
         elif msg.code == Constants.MsgType.PLAYER_OUT:
-            self.player_out(msg.data['table_id'],
-                            msg.data['uuid'], msg.data['player'])
+            self.player_out(msg.data['table_id'], msg.data['player'])
         elif msg.code == Constants.MsgType.ASK_ACTION:
-            return self.ask_action(msg.data['uuid'], msg.data['max_amount'], msg.data['options'])
+            return self.ask_action(msg.data['context'], msg.data['options'])
         else:
             print(msg.code, msg.data)
 
@@ -52,11 +50,13 @@ class Client(ABC):
         Arguments:
             blind {int} -- small blind amount
             player_data {list} -- list of player data, example as below:
-            [
-                {'position': 'sb', 'stack': 200, 'name': 'sb'},
-                {'position': 'bb', 'stack': 200, 'name': 'bb'},
-                {'position': 'utg', 'stack': 200, 'name': 'utg'},
-                {'position': 'btn', 'stack': 200, 'name': 'btn'}
+            [{
+                'uuid': ' 7eea12d3cc16484381a93e0109583992', 
+                'stack': 200,
+                'seat_num': 2,
+                'name': 'sb'
+                },
+                ...
             ]
         """
 
@@ -65,7 +65,14 @@ class Client(ABC):
 
         Arguments:
             hands_played {int} -- number of hands played
-            players {list} -- list of player data.
+            players {list} -- list of player data, example as below:
+            {
+                'name': 'hero',
+                'seat_num': 2,
+                'stack': 4500,
+                'balance': 20000
+            }
+
         """
 
     def hand_start(self, table, hand, players):
@@ -74,7 +81,13 @@ class Client(ABC):
         Arguments:
             table {dict}  -- the table data
             hand {int} -- the hand number
-            players {list} -- list of player data
+            players {list} -- list of player data, example as below:
+            {
+                'seat_num': 2,
+                'name': 'hero',
+                'stack': 2000,
+                'position': 'btn
+            }
         """
 
     def hand_finish(self, hand, winners):
@@ -118,19 +131,22 @@ class Client(ABC):
             hand {list} -- list of hand card strings
         """
 
-    def player_registered(self, table, uuid, info):
+    def player_registered(self, table, player):
         """The method is called when the player successfully joined the table.
         It is strongly suggested to store the table id and player uuid for later
         usage.
 
         Arguments:
             table {str} -- table id
-            uuid {str} -- player uuid
-            info {dict} -- player info, data format for example:
-            {'position': 'sb', 'stack': 200, 'name': 'sb'}
+            player {dict} -- player info, data format for example:
+            {
+                'name': 'sb',
+                'uuid': '7eea12d3cc16484381a93e0109583992',
+                'stack': 200
+            }
         """
         self.table_id = table
-        self.uuid = uuid
+        self.uuid = player['uuid']
 
     def hole_cards_dealed(self, player, cards):
         """The method is called when the two hole cards are dealt to player. It
@@ -141,23 +157,36 @@ class Client(ABC):
             cards {list} -- list of two hole card strings
         """
 
-    def player_out(self, table, uuid, info):
+    def player_out(self, table, player):
         """The method is called when the player is removed out from the table.
 
         Arguments:
             table {str} -- table id
-            uuid {str} -- player uuid
-            info {dict} -- player info
+            player {dict} -- player info, data format for example:
+            {
+                'name': 'hero',
+                'uuid': '7eea12d3cc16484381a93e0109583992',
+                'stack': 5,
+                'balance': -195
+            }
         """
 
     @abstractmethod
-    def ask_action(self, uuid, max_amount, options):
+    def ask_action(self, context, options):
         """The method is called when the player is inquired to declare action.
         This method MUST be implemented as it is the place you have fun!
 
         Arguments:
-            uuid {str} -- player uuid
-            max_amount {int} -- maximum possible bet amount
+            context {dict} -- the player's states as context, data format as below:
+            {
+                'stack': 180,
+                'position': 'utg',
+                'paid_amount': 20,
+                'last_action': {
+                    'name': 'call',
+                    'amount': 20
+                }
+            }
             options {list} -- list of options, data format as below:
             [
                 {'amount': 0, 'name': 'fold'},

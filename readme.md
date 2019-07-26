@@ -8,7 +8,7 @@
 
     ```python
     # 该方法是要求动作声明的回调，在这个方法内实现所有下注动作
-    def ask_action(self, uuid, max_amount, options):
+    def ask_action(self, context, options):
     ```
 
 以下方法可选实现：
@@ -21,7 +21,7 @@
     def game_close(self, hands_played, players):
     
     # 每局牌开始的回调，建议记录hand number
-    def hand_start(self, hand, players):
+    def hand_start(self, table, hand, players):
     
     # 每轮下注开始的回调，建议记录当前是那条街，公牌是多少
     def round_start(self, street, community):
@@ -50,7 +50,7 @@
     ```python
     form pyholdem.api.game import *
 
-    # 创建一个牌局配置，100手牌，10/20大小盲，100个BB买入（即2000筹码）
+    # 创建一个牌局配置，100手，10/20大小盲，100个BB买入（即2000筹码）
     config = TableConfig(100, 2000, 10)
     
     # 注册机器人，加入自定义实现的机器人为SharkBot，另外有两个FishBot和ConsolePlayer

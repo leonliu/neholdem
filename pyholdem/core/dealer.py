@@ -71,7 +71,8 @@ class Dealer(object):
 
         player = self._table.first_player(bet_round.street)
         if not player:
-            return (False, False)
+            moveon = len(self._table.get_active_players()) >= 2
+            return (moveon, moveon)
 
         options = bet_round.options_for_player(player)
 
@@ -80,8 +81,7 @@ class Dealer(object):
             if not resp:
                 continue
 
-            action = self._apply_action_declare(
-                bet_round, player, resp, options)
+            action = self._apply_action_declare(bet_round, player, resp, options)
             if not action:
                 continue
 
@@ -220,7 +220,7 @@ class Dealer(object):
 
     def _send_action_request(self, player, options):
         msg = Message.create_message(
-            Constants.MsgType.ASK_ACTION, player.uuid, player.stack, options)
+            Constants.MsgType.ASK_ACTION, player, options)
         return self._table.dispatcher.dispatch(msg, player.uuid, sync=True)
 
     def _send_notify_action(self, player, action):
@@ -244,7 +244,7 @@ class Dealer(object):
 
     def _send_player_out(self, player):
         msg = Message.create_message(
-            Constants.MsgType.PLAYER_OUT, self._table.table_id, player.uuid, player
+            Constants.MsgType.PLAYER_OUT, self._table.table_id, player
         )
         self._table.dispatcher.dispatch(msg, player.uuid)
 

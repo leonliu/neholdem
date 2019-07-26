@@ -46,7 +46,7 @@ class Message(object):
 
     @classmethod
     def _create_game_start(cls, small_blind, players):
-        schema = schemas.SchemaPlayer(many=True)
+        schema = schemas.SchemaPlayer(many=True, only=('name', 'uuid', 'seat_num', 'stack'))
         data = {
             'blind': small_blind,
             'players': schema.dump(players).data
@@ -55,7 +55,7 @@ class Message(object):
 
     @classmethod
     def _create_game_close(cls, hands_played, players):
-        schema = schemas.SchemaPlayer(many=True)
+        schema = schemas.SchemaPlayer(many=True, only=('name', 'seat_num', 'stack', 'balance'))
         data = {
             'hands_played': hands_played,
             'players': schema.dump(players).data
@@ -64,7 +64,7 @@ class Message(object):
 
     @classmethod
     def _create_hand_start(cls, table, hand, players):
-        schema = schemas.SchemaPlayer(many=True)
+        schema = schemas.SchemaPlayer(many=True, only=('seat_num', 'name', 'stack', 'position'))
         schema_table = schemas.SchemaTable(exclude=('blind',))
         data = {
             'table': schema_table.dump(table).data,
@@ -113,10 +113,9 @@ class Message(object):
 
     @classmethod
     def _create_player_in(cls, table_id, player):
-        schema = schemas.SchemaPlayer()
+        schema = schemas.SchemaPlayer(only=('name', 'uuid', 'stack'))
         data = {
             'table_id': table_id,
-            'uuid': player.uuid,
             'player': schema.dump(player).data
         }
         return cls(Constants.MsgType.PLAYER_IN, data)
@@ -140,21 +139,21 @@ class Message(object):
         return cls(Constants.MsgType.ERROR, data)
 
     @classmethod
-    def _create_player_out(cls, table_id, uuid, player):
-        schema = schemas.SchemaPlayer()
+    def _create_player_out(cls, table_id, player):
+        schema = schemas.SchemaPlayer(only=('name', 'uuid', 'stack', 'balance'))
         data = {
             'table_id': table_id,
-            'uuid': uuid,
             'player': schema.dump(player).data
         }
         return cls(Constants.MsgType.PLAYER_OUT, data)
 
     @classmethod
-    def _create_ask_action(cls, uuid, max_amount, action_options):
+    def _create_ask_action(cls, player, action_options):
         schema = schemas.SchemaAction(many=True, only=('name', 'amount'))
+        schema_player = schemas.SchemaPlayer(
+            only=('stack', 'position', 'paid_amount', 'las_action'))
         data = {
-            'uuid': uuid,
-            'max_amount': max_amount,
+            'context': schema_player.dump(player).data,
             'options': schema.dump(action_options).data
         }
         return cls(Constants.MsgType.ASK_ACTION, data)

@@ -20,8 +20,10 @@ class TestConsoleClient(unittest.TestCase):
         table = Table(10, dispatcher, num_of_seats=2)
 
         hero = Player(2000, 'hero')
+        hero.position = Constants.Position.BTN
         table.seat_player(hero)
         fish = Player(2000, 'fish')
+        fish.position = Constants.Position.BB
         table.seat_player(fish)
 
         dealer = Dealer(table, 10)
