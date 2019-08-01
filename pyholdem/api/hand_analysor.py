@@ -6,11 +6,11 @@ from pyholdem.core.deck import Deck
 from pyholdem.core.card import Card
 from pyholdem.api.constants import Constants
 from pyholdem.api.monte_carlo import Simulation
-from pyholdem.api.range import Range
+from pyholdem.api.range_maker import RangeMaker
 from pyholdem.utils.evaluator import Evaluator
 
 
-class Hand():
+class HandAnalysor():
 
     # pre-loaded dictionary storing the preflop equities
     preflop_equity = {}
@@ -56,7 +56,7 @@ class Hand():
             with open(json_file, 'r') as fp:
                 cls.preflop_equity = json.load(fp)
 
-        key = Range.get_cards_notation(hand[0], hand[1])
+        key = RangeMaker.get_cards_notation(hand[0], hand[1])
         return cls.preflop_equity[key]
 
     @classmethod

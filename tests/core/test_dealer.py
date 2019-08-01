@@ -22,6 +22,8 @@ class TestDealer(unittest.TestCase):
         self.utg = Player(200, 'utg')
         self.table.seat_player(self.utg)
 
+        self.table.shift_button(move=False)
+
         self.dealer = Dealer(self.table, 5)
 
     def test_messages(self):
@@ -56,14 +58,32 @@ class TestDealer(unittest.TestCase):
         self.table.dispatcher.dispatch.side_effect = check_deal_hole_card
         self.dealer._send_hole_card_dealed(self.sb, [Card('5s'), Card('6s')])
 
+        self.utg.add_hole_card([Card('Ad'), Card('Kc')])
+
         def check_round_start(msg):
             # msg.display()
             self.assertEqual(msg.code, Constants.MsgType.ROUND_START)
 
         self.table.dispatcher.dispatch.side_effect = check_round_start
         self.dealer._send_round_start(Constants.Street.PREFLOP, [])
+
+        action = self.sb.take_action(Constants.Action.BLIND, 10)
+        self.table.recorder.add_action_record(action, Constants.Street.PREFLOP)
+        action = self.bb.take_action(Constants.Action.BLIND, 20)
+        self.table.recorder.add_action_record(action, Constants.Street.PREFLOP)
+        action = self.utg.take_action(Constants.Action.CALL, 20)
+        self.table.recorder.add_action_record(action, Constants.Street.PREFLOP)
+        action = self.btn.take_action(Constants.Action.FOLD)
+        self.table.recorder.add_action_record(action, Constants.Street.PREFLOP)
+        action = self.sb.take_action(Constants.Action.CALL, 20)
+        self.table.recorder.add_action_record(action, Constants.Street.PREFLOP)
+        action = self.bb.take_action(Constants.Action.CHECK)
+        self.table.recorder.add_action_record(action, Constants.Street.PREFLOP)
+
         self.dealer._send_round_start(Constants.Street.FLOP, [
                                       Card('5d'), Card('Tc'), Card('Kh')])
+
+        self.table.add_community_card([Card('5d'), Card('Tc'), Card('Kh')])
 
         def check_ask_action(msg, player_id, sync=True):
             msg.display()
@@ -75,8 +95,9 @@ class TestDealer(unittest.TestCase):
             Action(self.utg, Constants.Action.CALL, 10),
             Action(self.utg, Constants.Action.RAISE, 20)
         ]
-        self.utg.take_action(Constants.Action.CALL, 20)
-        self.dealer._send_action_request(self.utg, options)
+        action = self.utg.take_action(Constants.Action.CALL, 20)
+        self.table.recorder.add_action_record(action, Constants.Street.FLOP)
+        self.dealer._send_action_request(self.table, Constants.Street.FLOP, self.utg, options)
 
         def check_notify_action(msg):
             msg.display()

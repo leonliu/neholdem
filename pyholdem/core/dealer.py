@@ -77,7 +77,7 @@ class Dealer(object):
         options = bet_round.options_for_player(player)
 
         while player and options:
-            resp = self._send_action_request(player, options)
+            resp = self._send_action_request(self._table, bet_round.street, player, options)
             if not resp:
                 continue
 
@@ -218,9 +218,9 @@ class Dealer(object):
             Constants.MsgType.ROUND_START, street.name, community_cards)
         self._table.dispatcher.dispatch(msg)
 
-    def _send_action_request(self, player, options):
+    def _send_action_request(self, table, street, player, options):
         msg = Message.create_message(
-            Constants.MsgType.ASK_ACTION, player, options)
+            Constants.MsgType.ASK_ACTION, table, street, player, options)
         return self._table.dispatcher.dispatch(msg, player.uuid, sync=True)
 
     def _send_notify_action(self, player, action):

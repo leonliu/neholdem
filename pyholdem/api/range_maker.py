@@ -6,7 +6,7 @@ from pyholdem.api.constants import Constants
 from pyholdem.core.card import Card
 
 
-class Range():
+class RangeMaker():
 
     def __init__(self, street, position):
         if not isinstance(street, Constants.Street):

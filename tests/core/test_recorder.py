@@ -48,3 +48,6 @@ class TestRecorder(unittest.TestCase):
         self.assertEqual(len(record), 2)
         self.assertEqual(len(record['preflop']), 2)
         self.assertEqual(len(record['flop']), 1)
+
+        record = self.recorder.serialize()
+        print(record)

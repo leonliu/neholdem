@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from pyholdem.api.constants import Constants
+from pyholdem.api.context import Context
 
 
 class Client(ABC):
@@ -40,7 +41,8 @@ class Client(ABC):
         elif msg.code == Constants.MsgType.PLAYER_OUT:
             self.player_out(msg.data['table_id'], msg.data['player'])
         elif msg.code == Constants.MsgType.ASK_ACTION:
-            return self.ask_action(msg.data['context'], msg.data['options'])
+            ctx = Context(msg.data['context'])
+            return self.ask_action(ctx, msg.data['who'], msg.data['options'])
         else:
             print(msg.code, msg.data)
 
@@ -172,12 +174,14 @@ class Client(ABC):
         """
 
     @abstractmethod
-    def ask_action(self, context, options):
+    def ask_action(self, context, who, options):
         """The method is called when the player is inquired to declare action.
         This method MUST be implemented as it is the place you have fun!
 
         Arguments:
-            context {dict} -- the player's states as context, data format as below:
+            context -- the game states as context, includes other players open
+            information, action history, table open information, etc.
+            who {dict} -- the player's states, data format as below:
             {
                 'stack': 180,
                 'position': 'utg',

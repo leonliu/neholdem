@@ -4,10 +4,16 @@ import pyholdem.api.constants as const
 
 
 class SchemaAction(Schema):
+    player = fields.Function(lambda obj: obj.player.position.name.lower())
     name = EnumField(const.Constants.Action,
                      use_name=True, attribute='_option')
     amount = fields.Int(attribute='_amount')
     allin = fields.Bool(attribute='_allin')
+
+
+class SchemaCard(Schema):
+    value = fields.Function(lambda obj: str(
+        obj), deserialize=lambda value: value)
 
 
 class SchemaPlayer(Schema):
@@ -18,7 +24,14 @@ class SchemaPlayer(Schema):
     seat_num = fields.Int()
     paid_amount = fields.Int(attribute='_paid_amount_of_hand')
     balance = fields.Int(attribute='_balance')
-    las_action = fields.Nested(SchemaAction, only=['name', 'amount'], attribute='_last_action')
+    hole_card = fields.List(fields.Nested(SchemaCard))
+    las_action = fields.Nested(
+        SchemaAction, only=['name', 'amount'], attribute='_last_action')
+
+
+class SchemaRecorder(Schema):
+    hand_history = fields.Dict(keys=EnumField(const.Constants.Street, use_name=True), values=fields.List(
+        fields.Nested(SchemaAction)), attribute='_hand_history')
 
 
 class SchemaTable(Schema):
@@ -28,23 +41,9 @@ class SchemaTable(Schema):
     button = fields.Function(lambda obj: obj.button().seat_num)
 
 
-class SchemaCard(Schema):
-    value = fields.Function(lambda obj: str(
-        obj), deserialize=lambda value: value)
-
-
-class SchemaHand(Schema):
-    cards = fields.List(fields.Str())
-    rank = fields.Int()
-
-
 class SchemaWinner(Schema):
     name = fields.Str()
     prize = fields.Int()
-
-
-class SchemaPot(Schema):
-    pass
 
 
 class SchemaMessage(Schema):

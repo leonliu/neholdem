@@ -1,6 +1,7 @@
 from functools import reduce
 from collections import defaultdict
 from pyholdem.api.constants import Constants
+from pyholdem.utils.schemas import SchemaRecorder
 
 
 class Recorder():
@@ -37,6 +38,14 @@ class Recorder():
         Arguments:
             player_id {int} -- player's id
         """
+        # 时间轴维度，包括多人，轮次组织
+        # 按照人的维度，单人的下注历史
+        # 加工：时间轴维度，check-call, check-raise, 3B，4B，limp
+        # 前位：limp // flop, raise, check, check_call//flop-, check_raise//flop-, open_raise（翻前，大盲之后raise的动作）//preflop, bet//flop, raise
+        # 后位：raise_3bet, raise_4bet, raise_allin, call, last_raise, fold
+        # 上述为非当前轮的信息
+        # 当前轮的另外提供api返回
+
         history = {}
         for street in self._hand_history:
             actions = list(filter(lambda x: x.player.uuid == player_id, self._hand_history[street]))
@@ -45,7 +54,10 @@ class Recorder():
 
         return history
 
-    def serialize(self, hand_num):
+    def serialize(self):
+        return SchemaRecorder().dump(self)['hand_history']
+
+    def save(self, hand_num):
         # TODO: save to mysql
         with open('history.txt', 'a+') as f:
             f.write(f"hand #{hand_num}, Hold'em No Limit")
