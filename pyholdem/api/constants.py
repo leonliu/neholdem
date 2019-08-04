@@ -34,6 +34,16 @@ class Constants():
         def __str__(self):
             return '{0}'.format(self.name).lower()
 
+    BTN = Position.BTN.name
+    SB = Position.SB.name
+    BB = Position.BB.name
+    UTG = Position.UTG.name
+    UTG_1 = Position.UTG_1.name
+    UTG_2 = Position.UTG_2.name
+    UTG_3 = Position.UTG_3.name
+    HJ = Position.HJ.name
+    CO = Position.CO.name
+
     class Street(Enum):
         UNKNOWN = 99
         PREFLOP = 0
@@ -44,6 +54,11 @@ class Constants():
 
         def __str__(self):
             return '{0}'.format(self.name).lower()
+
+    PREFLOP = Street.PREFLOP.name
+    FLOP = Street.FLOP.name
+    TURN = Street.TURN.name
+    RIVER = Street.RIVER.name
 
     class RankOfHand(Enum):
         STRAIGHT_FLUSH = 1
