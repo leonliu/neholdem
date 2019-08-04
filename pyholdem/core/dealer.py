@@ -151,7 +151,7 @@ class Dealer(object):
         self._deck.restore()
 
         self._send_hand_finish(hand_num, winners)
-        self._table.recorder.serialize(hand_num)
+        self._table.recorder.serialize()
 
     def _force_blind_bet(self, preflop):
         player = self._table.small_blind()
