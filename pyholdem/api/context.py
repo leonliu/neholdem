@@ -23,31 +23,31 @@ class ActionSummary():
 
     def analyzeActions(self, street, blind):
         first_action = self.history[0]
-        if first_action['name'] == str(Constants.Action.CHECK):
+        if first_action['name'] == Constants.Action.CHECK.name:
             self.is_check_in = True
-        elif first_action['name'] == str(Constants.Action.BET):
+        elif first_action['name'] == Constants.Action.BET.name:
             self.is_open_bet = True
-        elif first_action['name'] == str(Constants.Action.CALL):
-            self.is_limp_in = (street == str(Constants.Street.PREFLOP)) and (
+        elif first_action['name'] == Constants.Action.CALL.name:
+            self.is_limp_in = (street == Constants.Street.PREFLOP.name) and (
                 first_action['amount'] == 2*blind)
 
         seond_action = self.history[1] if len(self.history) > 1 else None
-        if street == str(Constants.Street.PREFLOP) and seond_action:
-            self.is_limp_in = (seond_action['name'] == str(Constants.Action.CALL)) and (
+        if street == Constants.Street.PREFLOP.name and seond_action:
+            self.is_limp_in = (seond_action['name'] == Constants.Action.CALL.name) and (
                 seond_action['amount'] == 2*blind)
 
         if seond_action and self.is_check_in:
-            if seond_action['name'] == str(Constants.Action.CALL):
+            if seond_action['name'] == Constants.Action.CALL.name:
                 self.is_check_call = True
-            elif seond_action['name'] == str(Constants.Action.RAISE):
+            elif seond_action['name'] == Constants.Action.RAISE.name:
                 self.is_check_raise = True
 
         last_action = self.history[-1]
-        if last_action['name'] == str(Constants.Action.CALL):
+        if last_action['name'] == Constants.Action.CALL.name:
             self.last_action_is_call = True
-        elif last_action['name'] == str(Constants.Action.RAISE):
+        elif last_action['name'] == Constants.Action.RAISE.name:
             self.last_action_is_raise = True
-        elif last_action['name'] == str(Constants.Action.CHECK):
+        elif last_action['name'] == Constants.Action.CHECK.name:
             self.last_action_is_check = True
 
         self.is_all_in = last_action['allin']
@@ -116,7 +116,7 @@ class Context():
             prev_action = None
 
             for action in history[street]:
-                if action['name'] == str(Constants.Action.RAISE):
+                if action['name'] == Constants.Action.RAISE.name:
                     number_raises += 1
                     last_raise_player = action['player']
 
@@ -124,7 +124,7 @@ class Context():
                     summary.is_3bet = (number_raises == 2)
                     summary.is_4bet = (number_raises == 3)
                     summary.is_open_raise = (
-                        prev_action == str(Constants.Action.BLIND))
+                        prev_action == Constants.Action.BLIND.name)
                     summary.is_first_raise = (
                         number_raises == 1 and not summary.is_open_raise)
 

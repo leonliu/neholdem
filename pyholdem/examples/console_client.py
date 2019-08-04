@@ -5,11 +5,11 @@ from pyholdem.api.constants import Constants
 
 class ConsoleClient(Client):
     abbrevation_map = {
-        Constants.Action.CHECK.name.lower(): 'k',
-        Constants.Action.CALL.name.lower(): 'c',
-        Constants.Action.BET.name.lower(): 'b',
-        Constants.Action.RAISE.name.lower(): 'r',
-        Constants.Action.FOLD.name.lower(): 'f'
+        Constants.Action.CHECK.name: 'k',
+        Constants.Action.CALL.name: 'c',
+        Constants.Action.BET.name: 'b',
+        Constants.Action.RAISE.name: 'r',
+        Constants.Action.FOLD.name: 'f'
     }
 
     def __init__(self):
@@ -45,7 +45,7 @@ class ConsoleClient(Client):
             f"Table #{table['table_id']} {table['max_seats']}-max Seat #{table['button']} is button")
         for p_data in players:
             info.append(
-                f"Seat {p_data['seat_num']} [{p_data['position'].upper()}]: {p_data['name']} (${p_data['stack']})")
+                f"Seat {p_data['seat_num']} [{p_data['position']}]: {p_data['name']} (${p_data['stack']})")
 
         print("\n".join(info))
         # self._wait_input()
@@ -60,16 +60,16 @@ class ConsoleClient(Client):
 
     def round_start(self, street, community):
         if community:
-            print(f"*** {street.upper()} *** [{', '.join(community)}]")
+            print(f"*** {street} *** [{', '.join(community)}]")
         else:
-            print(f"*** {street.upper()} ***")
+            print(f"*** {street} ***")
         # self._wait_input()
 
     def player_taken_action(self, name, action):
         if action['amount'] > 0:
-            print(f"{name}: {action['name']}s {action['amount']}")
+            print(f"{name}: {action['name'].lower()}s {action['amount']}")
         else:
-            print(f"{name}: {action['name']}s")
+            print(f"{name}: {action['name'].lower()}s")
         # self._wait_input()
 
     def show_down(self, player, hole, board, hand):
@@ -95,7 +95,7 @@ class ConsoleClient(Client):
         for option in options:
             abbrevation = self.abbrevation_map[option['name']]
             allowed_actions.append(
-                (abbrevation, option['name'], option['amount']))
+                (abbrevation, option['name'].lower(), option['amount']))
         decision = self._wait_action(allowed_actions)
         amount = decision[0][2]
         if decision[0][1] == Constants.Action.BET.name.lower() or \

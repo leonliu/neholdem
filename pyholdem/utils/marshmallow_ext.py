@@ -23,7 +23,7 @@ class EnumField(fields.Field):
         if value is None:
             return
         elif self.use_name:
-            return value.name.lower()
+            return value.name
         elif self.as_string:
             return str(value.value)
         else:

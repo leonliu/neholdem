@@ -5,7 +5,7 @@ from pyholdem.api.constants import Constants
 class CallStation(Client):
 
     def ask_action(self, context, hero, options):
-        print(options)
+        # print(options)
         # stack = context['stack']
         # position = context['position']
         # paid_amount = context['paid_amount']
@@ -14,13 +14,13 @@ class CallStation(Client):
 
         action = None
         for option in options:
-            if option['name'] == Constants.Action.CHECK.name.lower():
+            if option['name'] == Constants.Action.CHECK.name:
                 action = {"action": option['name'], "amount": option['amount']}
                 break
-            if option['name'] == Constants.Action.CALL.name.lower():
+            if option['name'] == Constants.Action.CALL.name:
                 action = {"action": option['name'], "amount": option['amount']}
                 break
-            if option['name'] == Constants.Action.BET.name.lower():
+            if option['name'] == Constants.Action.BET.name:
                 action = {"action": option['name'], "amount": option['amount']}
                 break
 

@@ -50,7 +50,7 @@ class Recorder():
         for street in self._hand_history:
             actions = list(filter(lambda x: x.player.uuid == player_id, self._hand_history[street]))
             records = [(x.name(), x.amount) for x in actions]
-            history[str(street)] = records
+            history[street] = records
 
         return history
 
