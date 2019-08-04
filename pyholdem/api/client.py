@@ -42,7 +42,9 @@ class Client(ABC):
             self.player_out(msg.data['table_id'], msg.data['player'])
         elif msg.code == Constants.MsgType.ASK_ACTION:
             ctx = Context(msg.data['context'])
-            return self.ask_action(ctx, msg.data['who'], msg.data['options'])
+            who = msg.data['who']
+            who['hole_card'] = [x['value'] for x in who['hole_card']]
+            return self.ask_action(ctx, who, msg.data['options'])
         else:
             print(msg.code, msg.data)
 
@@ -183,13 +185,11 @@ class Client(ABC):
             information, action history, table open information, etc.
             who {dict} -- the player's states, data format as below:
             {
-                'stack': 180,
+                'las_action': {'name': 'call', 'amount': 20},
                 'position': 'utg',
-                'paid_amount': 20,
-                'last_action': {
-                    'name': 'call',
-                    'amount': 20
-                }
+                'stack': 180,
+                'hole_card': ['Ad', 'Kc'],
+                'paid_amount': 20
             }
             options {list} -- list of options, data format as below:
             [

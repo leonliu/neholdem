@@ -78,30 +78,30 @@ class TestConsoleClient(unittest.TestCase):
 
         user_input = ['f']
         with patch('builtins.input', side_effect=user_input):
-            ret = dealer._send_action_request(hero, options)
+            ret = dealer._send_action_request(table, Constants.Street.FLOP, hero, options)
             self.assertEqual(ret['action'], 'fold')
             self.assertEqual(ret['amount'], 0)
 
         user_input = ['c']
         with patch('builtins.input', side_effect=user_input):
-            ret = dealer._send_action_request(hero, options)
+            ret = dealer._send_action_request(table, Constants.Street.FLOP, hero, options)
             self.assertEqual(ret['action'], 'call')
             self.assertEqual(ret['amount'], 10)
 
         user_input = ['s', 'k', 'c']
         with patch('builtins.input', side_effect=user_input):
-            ret = dealer._send_action_request(hero, options)
+            ret = dealer._send_action_request(table, Constants.Street.FLOP, hero, options)
             self.assertEqual(ret['action'], 'call')
             self.assertEqual(ret['amount'], 10)
 
         user_input = ['r', 30]
         with patch('builtins.input', side_effect=user_input):
-            ret = dealer._send_action_request(hero, options)
+            ret = dealer._send_action_request(table, Constants.Street.FLOP, hero, options)
             self.assertEqual(ret['action'], 'raise')
             self.assertEqual(ret['amount'], 30)
 
         user_input = ['r', 'bla', 'k', 5, 'k', 40]
         with patch('builtins.input', side_effect=user_input):
-            ret = dealer._send_action_request(hero, options)
+            ret = dealer._send_action_request(table, Constants.Street.FLOP, hero, options)
             self.assertEqual(ret['action'], 'raise')
             self.assertEqual(ret['amount'], 40)

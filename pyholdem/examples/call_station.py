@@ -4,7 +4,7 @@ from pyholdem.api.constants import Constants
 
 class CallStation(Client):
 
-    def ask_action(self, context, options):
+    def ask_action(self, context, who, options):
         print(options)
         # stack = context['stack']
         # position = context['position']

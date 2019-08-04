@@ -1,6 +1,5 @@
 from collections import defaultdict
 from pyholdem.api.constants import Constants
-from pyholdem.utils.schemas import SchemaPlayer, SchemaCard
 
 
 class ActionSummary():
@@ -141,3 +140,14 @@ class Context():
                 ret = summary
                 break
         return ret
+
+    def get_position_info(self, me):
+        my_index = 0
+        for i, player in enumerate(self.players):
+            if player['position'] == me:
+                my_index = i
+                break
+        return {
+            'ep': my_index,
+            'lp': len(self.players) - my_index - 1
+        } 

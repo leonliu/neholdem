@@ -90,7 +90,7 @@ class ConsoleClient(Client):
         print(f"Player {player['name']} (#{player['uuid']}): leave table #{table}")
         # self._wait_input()
 
-    def ask_action(self, context, options):
+    def ask_action(self, context, who, options):
         allowed_actions = []
         for option in options:
             abbrevation = self.abbrevation_map[option['name']]
@@ -100,7 +100,7 @@ class ConsoleClient(Client):
         amount = decision[0][2]
         if decision[0][1] == Constants.Action.BET.name.lower() or \
                 decision[0][1] == Constants.Action.RAISE.name.lower():
-            amount = self._wait_amount(context['stack'], decision[0][2])
+            amount = self._wait_amount(who['stack'], decision[0][2])
 
         return {"action": decision[0][1], "amount": amount}
 
