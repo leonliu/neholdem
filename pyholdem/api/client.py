@@ -42,9 +42,9 @@ class Client(ABC):
             self.player_out(msg.data['table_id'], msg.data['player'])
         elif msg.code == Constants.MsgType.ASK_ACTION:
             ctx = Context(msg.data['context'])
-            who = msg.data['who']
-            who['hole_card'] = [x['value'] for x in who['hole_card']]
-            return self.ask_action(ctx, who, msg.data['options'])
+            hero = msg.data['hero']
+            hero['hole_card'] = [x['value'] for x in hero['hole_card']]
+            return self.ask_action(ctx, hero, msg.data['options'])
         else:
             print(msg.code, msg.data)
 
@@ -176,14 +176,14 @@ class Client(ABC):
         """
 
     @abstractmethod
-    def ask_action(self, context, who, options):
+    def ask_action(self, context, hero, options):
         """The method is called when the player is inquired to declare action.
         This method MUST be implemented as it is the place you have fun!
 
         Arguments:
             context -- the game states as context, includes other players open
             information, action history, table open information, etc.
-            who {dict} -- the player's states, data format as below:
+            hero {dict} -- the player's states, data format as below:
             {
                 'las_action': {'name': 'call', 'amount': 20},
                 'position': 'utg',

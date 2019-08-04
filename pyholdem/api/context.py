@@ -142,12 +142,17 @@ class Context():
         return ret
 
     def get_position_info(self, me):
-        my_index = 0
+        ep = []
+        lp = []
+        my_index = self.players.index(me)
         for i, player in enumerate(self.players):
-            if player['position'] == me:
-                my_index = i
-                break
+            if i < my_index:
+                ep.append(player['position'])
+            elif i > my_index:
+                lp.append(player['position'])
+
         return {
-            'ep': my_index,
-            'lp': len(self.players) - my_index - 1
-        } 
+            'ep': ep,
+            'lp': lp
+        }
+

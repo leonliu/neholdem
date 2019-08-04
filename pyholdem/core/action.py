@@ -15,7 +15,7 @@ class Action(object):
         the next round or ends the hand.
 
         Arguments:
-            player {Player} -- player who take the action
+            player {Player} -- player hero take the action
             option {Constants.Action} -- action type
 
         Keyword Arguments:

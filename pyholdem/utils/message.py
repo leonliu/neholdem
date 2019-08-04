@@ -168,7 +168,7 @@ class Message(object):
                 'community_cards': schemas.SchemaCard(many=True).dump(table.community_cards),
                 'action_history': table.recorder.serialize()
             },
-            'who': schema_me.dump(player),
+            'hero': schema_me.dump(player),
             'options': schema_action.dump(action_options)
         }
         return cls(Constants.MsgType.ASK_ACTION, data)
