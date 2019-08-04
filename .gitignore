@@ -1,13 +1,1 @@
-pyholdem/core/__pycache__/**
-pyholdem/examples/__pycache__/**
-pyholdem/utils/__pycache__/**
-pyholdem/api/__pycache__/**
-pyholdem/tests/__pycache__/**
-pyholdem/api/__pycache__/client.cpython-37.pyc
-pyholdem/core/__pycache__/recorder.cpython-37.pyc
-pyholdem/utils/__pycache__/message.cpython-37.pyc
-pyholdem/utils/__pycache__/schemas.cpython-37.pyc
-tests/core/__pycache__/test_recorder.cpython-37.pyc
-tests/core/__pycache__/test_dealer.cpython-37.pyc
-pyholdem/core/__pycache__/dealer.cpython-37.pyc
-pyholdem/examples/__pycache__/call_station.cpython-37.pyc
+*.py[co]
