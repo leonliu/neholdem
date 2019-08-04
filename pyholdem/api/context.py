@@ -10,6 +10,7 @@ class ActionSummary():
         self.is_check_in = None  # for post-flop, join the bet by check
         self.last_action_is_call = None
         self.last_action_is_raise = None
+        self.last_action_is_check = None
         self.is_open_raise = None  # for pre-flop, raise after the big blind
         self.is_open_bet = None  # for post-flop, if player open betting
         self.is_first_raise = None  # the first one raised a bet
@@ -46,6 +47,8 @@ class ActionSummary():
             self.last_action_is_call = True
         elif last_action['name'] == str(Constants.Action.RAISE):
             self.last_action_is_raise = True
+        elif last_action['name'] == str(Constants.Action.CHECK):
+            self.last_action_is_check = True
 
         self.is_all_in = last_action['allin']
 
