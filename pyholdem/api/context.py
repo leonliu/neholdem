@@ -117,8 +117,7 @@ class Context():
                     number_raises += 1
                     last_raise_player = action['player']
 
-                    summary = self.get_player_action_summary(
-                        street, action['player'])
+                    summary = self.get_player_action_summary(action['player'], street)
                     summary.is_3bet = (number_raises == 2)
                     summary.is_4bet = (number_raises == 3)
                     summary.is_open_raise = (
@@ -129,8 +128,7 @@ class Context():
                 prev_action = action['name']
 
             if last_raise_player:
-                summary = self.get_player_action_summary(
-                    street, last_raise_player)
+                summary = self.get_player_action_summary(last_raise_player, street)
                 summary.is_last_raise = True
 
     def get_player_action_summary(self, player, street):
