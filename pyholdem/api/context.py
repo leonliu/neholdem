@@ -27,10 +27,14 @@ class ActionSummary():
         elif first_action['name'] == str(Constants.Action.BET):
             self.is_open_bet = True
         elif first_action['name'] == str(Constants.Action.CALL):
-            if street == str(Constants.Street.PREFLOP) and first_action['amount'] == 2*blind:
-                self.is_limp_in = True
+            self.is_limp_in = (street == str(Constants.Street.PREFLOP)) and (
+                first_action['amount'] == 2*blind)
 
         seond_action = self.history[1] if len(self.history) > 1 else None
+        if street == str(Constants.Street.PREFLOP) and seond_action:
+            self.is_limp_in = (seond_action['name'] == str(Constants.Action.CALL)) and (
+                seond_action['amount'] == 2*blind)
+
         if seond_action and self.is_check_in:
             if seond_action['name'] == str(Constants.Action.CALL):
                 self.is_check_call = True
@@ -61,11 +65,11 @@ class Context():
         #     'community_cards': [{'value': '5d'}, {'value': 'Tc'}, {'value': 'Kh'}],
         #     'action_history': {
         #         'preflop': [
-        #             {'allin': False, 'player': 'sb', 'name': 'blind', 'amount': 10}, 
-        #             {'allin': False, 'player': 'bb', 'name': 'blind', 'amount': 20}, 
-        #             {'allin': False, 'player': 'utg', 'name': 'call', 'amount': 20}, 
-        #             {'allin': False, 'player': 'btn', 'name': 'fold', 'amount': 0}, 
-        #             {'allin': False, 'player': 'sb', 'name': 'call', 'amount': 20}, 
+        #             {'allin': False, 'player': 'sb', 'name': 'blind', 'amount': 10},
+        #             {'allin': False, 'player': 'bb', 'name': 'blind', 'amount': 20},
+        #             {'allin': False, 'player': 'utg', 'name': 'call', 'amount': 20},
+        #             {'allin': False, 'player': 'btn', 'name': 'fold', 'amount': 0},
+        #             {'allin': False, 'player': 'sb', 'name': 'call', 'amount': 20},
         #             {'allin': False, 'player': 'bb', 'name': 'check', 'amount': 0}
         #         ],
         #         'flop': [
@@ -144,7 +148,12 @@ class Context():
     def get_position_info(self, me):
         ep = []
         lp = []
-        my_index = self.players.index(me)
+        my_index = None
+        for i, player in enumerate(self.players):
+            if player['position'] == me:
+                my_index = i
+                break
+
         for i, player in enumerate(self.players):
             if i < my_index:
                 ep.append(player['position'])
@@ -155,4 +164,3 @@ class Context():
             'ep': ep,
             'lp': lp
         }
-
