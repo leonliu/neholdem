@@ -5,11 +5,11 @@ from pyholdem.api.constants import Constants
 
 class ConsoleClient(Client):
     abbrevation_map = {
-        Constants.Action.CHECK.name: 'k',
-        Constants.Action.CALL.name: 'c',
-        Constants.Action.BET.name: 'b',
-        Constants.Action.RAISE.name: 'r',
-        Constants.Action.FOLD.name: 'f'
+        Constants.CHECK: 'k',
+        Constants.CALL: 'c',
+        Constants.BET: 'b',
+        Constants.RAISE: 'r',
+        Constants.FOLD: 'f'
     }
 
     def __init__(self):
@@ -98,8 +98,8 @@ class ConsoleClient(Client):
                 (abbrevation, option['name'].lower(), option['amount']))
         decision = self._wait_action(allowed_actions)
         amount = decision[0][2]
-        if decision[0][1] == Constants.Action.BET.name.lower() or \
-                decision[0][1] == Constants.Action.RAISE.name.lower():
+        if decision[0][1] == Constants.BET.lower() or \
+                decision[0][1] == Constants.RAISE.lower():
             amount = self._wait_amount(hero['stack'], decision[0][2])
 
         return {"action": decision[0][1], "amount": amount}

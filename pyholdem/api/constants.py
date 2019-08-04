@@ -13,6 +13,12 @@ class Constants():
         def __str__(self):
             return '{0}'.format(self.name).lower()
 
+    CHECK = Action.CHECK.name
+    CALL = Action.CALL.name
+    RAISE = Action.RAISE.name
+    BET = Action.BET.name
+    FOLD = Action.FOLD.name
+
     class Position(Enum):
         UNKNOWN = 99
         BTN = 0

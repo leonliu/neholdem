@@ -14,13 +14,13 @@ class CallStation(Client):
 
         action = None
         for option in options:
-            if option['name'] == Constants.Action.CHECK.name:
+            if option['name'] == Constants.CHECK:
                 action = {"action": option['name'], "amount": option['amount']}
                 break
-            if option['name'] == Constants.Action.CALL.name:
+            if option['name'] == Constants.CALL:
                 action = {"action": option['name'], "amount": option['amount']}
                 break
-            if option['name'] == Constants.Action.BET.name:
+            if option['name'] == Constants.BET:
                 action = {"action": option['name'], "amount": option['amount']}
                 break
 
