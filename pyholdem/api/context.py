@@ -1,12 +1,14 @@
-from collections import defaultdict
+from collections import defaultdict, Counter
 from pyholdem.api.constants import Constants
 from pyholdem.core.card import Card
+
 
 def prepare_raise(hero, factor, options):
     if factor < 1:
         raise ValueError('raise factor must be greater than 1!')
 
-    raise_option = list(filter(lambda x: x['name'] == Constants.RAISE, options))
+    raise_option = list(
+        filter(lambda x: x['name'] == Constants.RAISE, options))
     if not raise_option:
         raise ValueError('raise is not a valid option!')
 
@@ -25,6 +27,7 @@ def prepare_bet(ctx, hero, percent_of_pot, options):
     amount = min(hero['stack'], int(ctx.pot * percent_of_pot))
     return prepare_action(Constants.BET, amount=amount)
 
+
 def prepare_call(hero, options):
     call_option = list(filter(lambda x: x['name'] == Constants.CALL, options))
     if not call_option:
@@ -32,8 +35,10 @@ def prepare_call(hero, options):
 
     return prepare_action(Constants.CALL, amount=call_option[0]['amount'])
 
+
 def prepare_action(action, amount=0):
     return {"action": action, "amount": amount}
+
 
 def evaluate_hole(hero):
     if len(hero['hole_card']) != 2:
@@ -51,13 +56,40 @@ def evaluate_hole(hero):
 
     if card1.suit == card2.suit:
         return Constants.HoleCardChar .SUITED
-   
+
 
 def evaluate_community(ctx):
     pass
 
+
 def evaluate_hand(ctx, hero):
     pass
+
+
+def evaluate_ranks(cards):
+    card_list = [Card(cstr) for cstr in cards]
+    ranks = sorted([x.rank for x in card_list])
+    rank_counter = Counter(ranks)
+    if rank_counter.most_common(1)[0][1] == 2:
+        # pair
+        pass
+    if rank_counter.most_common(1)[0][1] == 3:
+        # triple
+        pass
+
+    if ranks[-1] == 12:  # we have Ace
+        ranks.insert(0, -1)
+
+    diffs = [x - ranks[i-1] for i, x in enumerate(ranks)][1:]
+    max_diff = max(diffs)
+    min_diff = min(diffs)
+    if max_diff == min_diff == 1:
+        # straight
+        pass
+    if min_diff > 4:
+        # not straight
+        pass
+
 
 class ActionSummary():
     def __init__(self, player, history):
@@ -179,7 +211,8 @@ class Context():
                     number_raises += 1
                     last_raise_player = action['player']
 
-                    summary = self.get_player_action_summary(action['player'], street)
+                    summary = self.get_player_action_summary(
+                        action['player'], street)
                     summary.is_3bet = (number_raises == 2)
                     summary.is_4bet = (number_raises == 3)
                     summary.is_open_raise = (
@@ -190,7 +223,8 @@ class Context():
                 prev_action = action['name']
 
             if last_raise_player:
-                summary = self.get_player_action_summary(last_raise_player, street)
+                summary = self.get_player_action_summary(
+                    last_raise_player, street)
                 summary.is_last_raise = True
 
     def get_player_action_summary(self, player, street):

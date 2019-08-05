@@ -10,7 +10,7 @@ class Range():
 
     def __init__(self, street, position):
         parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        excel = os.path.join(parent, 'data', street.lower + '.xlsx')
+        excel = os.path.join(parent, 'data', street.lower() + '.xlsx')
         self._sheet = pd.read_excel(excel, sheet_name=position)
 
     @staticmethod

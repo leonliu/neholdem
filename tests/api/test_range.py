@@ -6,7 +6,7 @@ from pyholdem.core.card import Card
 class TestRange(unittest.TestCase):
 
     def test_action_for_hand(self):
-        preflop = Range(Constants.Street.PREFLOP, Constants.Position.UTG)
+        preflop = Range(Constants.PREFLOP, Constants.UTG)
         action = preflop.action_for_hand('Ts')
         self.assertEqual(action, Constants.Action.FOLD)
 
