@@ -1,4 +1,3 @@
-from pyholdem.core.dealer import Dealer
 from pyholdem.core.table import Table
 from pyholdem.core.player import Player
 from pyholdem.utils.message import Dispatcher
@@ -18,7 +17,6 @@ class Game():
             raise ValueError(f'Invalid blind amount!')
 
         table = Table(blind_amount, self._dispatcher)
-        table.set_dealer(Dealer(table, blind_amount))
         self.tables[table.table_id] = table
         return table
 
@@ -33,11 +31,7 @@ class Game():
         if stack <= table.blind * 2:
             raise ValueError(f'Stack is too small: {stack}')
 
-        p = Player(stack, name=name)
-        if table.seat_player(p):
-            table.get_dealer().register_player(p, impl)
-            return True
-        return False
+        return table.seat_player(Player(stack, name=name), impl)
 
     def start_table(self, utid, max_hands):
         if max_hands <= 0:
@@ -47,4 +41,4 @@ class Game():
         if not table:
             raise ValueError(f'No table with id: {utid}')
 
-        table.get_dealer().start_game(max_hands)
+        table.start_game(max_hands)

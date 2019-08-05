@@ -249,7 +249,7 @@ class Hand():
     @classmethod
     def is_inside_straight_draw(cls, hole, community):
         """Check if the hand is inside drawing a straight. It is a hand with four of
-        the five cards needed for a straight, but missing one in the middle 
+        the five cards needed for a straight, but missing one in the middle.
 
         For example: Hole cards are '9h', '7c', Community cards are: '5d', '6s', 'As',
         then we need any of '8s', '8h', '8c', '8d' to make a straight.

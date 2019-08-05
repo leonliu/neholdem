@@ -5,6 +5,7 @@ from functools import reduce
 from pyholdem.core.seat import Seat
 from pyholdem.core.recorder import Recorder
 from pyholdem.core.pot import Pot
+from pyholdem.core.dealer import Dealer
 from pyholdem.api.constants import Constants
 
 
@@ -84,7 +85,7 @@ class Table():
         self._community_cards = []
         self._dispatcher = dispatcher
         self._recorder = Recorder()
-        self._dealer = None
+        self._dealer = Dealer(self, blind)
 
     @property
     def table_id(self):
@@ -114,11 +115,8 @@ class Table():
     def recorder(self):
         return self._recorder
 
-    def set_dealer(self, dealer):
-        # self._dealer = weakref.proxy(dealer)
-        self._dealer = dealer
-
-    def get_dealer(self):
+    @property
+    def dealer(self):
         return self._dealer
 
     def get_player(self, uuid):
@@ -130,26 +128,37 @@ class Table():
     def create_pot(self):
         return Pot(self._players)
 
-    def pot_amount(self):
+    def curr_pot(self):
         return Pot.calc_pot_amount(self._players)
 
-    def current_street(self):
+    def curr_street(self):
         return self._dealer.round.street
 
-    def seat_player(self, player):
+    def curr_raise_amount(self):
+        return max(self._dealer.round.max_raised_amount, self._dealer.round.min_raise_required)
+
+    def curr_bet_amount(self):
+        return self._dealer.round.max_bet_amount
+
+    def seat_player(self, player, impl):
         """Arrange a vacant seat for the player. Note that we do not check if
         the player has a seat or not. The player can ONLY be seated at the begining
         of the game.
 
         Arguments:
             player {Player} -- player to be seated
+            impl {Client} -- user implementation of player
         """
         for seat in self._seats:
             if seat.is_empty():
                 seat.sitdown(player)
                 self._players.append(player)
+                self._dealer.register_player(player, impl)
                 return True
         return False
+
+    def start_game(self, max_hands):
+        self._dealer.start_game(max_hands)
 
     def has_vacant_seat(self):
         for seat in self._seats:

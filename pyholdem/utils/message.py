@@ -1,4 +1,3 @@
-from marshmallow import Schema, fields, ValidationError
 from pyholdem.api.constants import Constants
 import pyholdem.utils.schemas as schemas
 
@@ -166,6 +165,8 @@ class Message(object):
                 'street': str(street),
                 'players': schema_others.dump(table.players),
                 'community_cards': schemas.SchemaCard(many=True).dump(table.community_cards),
+                'raise_amount': table.curr_raise_amount(),
+                'pot': table.curr_pot(),
                 'action_history': table.recorder.serialize()
             },
             'hero': schema_me.dump(player),

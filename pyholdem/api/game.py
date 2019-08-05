@@ -1,5 +1,4 @@
 from pyholdem.core.game import Game
-from pyholdem.api.table import Table as TableWrapper
 
 
 def setup_config(max_hand, stack, blind_amount):
@@ -11,8 +10,7 @@ def start(config):
     game = Game()
     table = game.create_table(config.blind_amount)
     for k, v in config.players.items():
-        if game.register_player(table.table_id, k, v, config.stack):
-            v.set_table(TableWrapper(table))
+        game.register_player(table.table_id, k, v, config.stack)
     game.start_table(table.table_id, config.max_hand)
 
 

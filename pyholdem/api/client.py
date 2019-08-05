@@ -5,14 +5,6 @@ from pyholdem.api.context import Context
 
 class Client(ABC):
 
-    def __init__(self):
-        self.uuid = None
-        self.table_id = None
-        self.table = None
-
-    def set_table(self, t):
-        self.table = t
-
     def received_message(self, msg):
         if msg.code == Constants.MsgType.GAME_START:
             self.game_start(msg.data['blind'], msg.data['players'])
@@ -149,8 +141,6 @@ class Client(ABC):
                 'stack': 200
             }
         """
-        self.table_id = table
-        self.uuid = player['uuid']
 
     def hole_cards_dealed(self, player, cards):
         """The method is called when the two hole cards are dealt to player. It
@@ -185,17 +175,17 @@ class Client(ABC):
             information, action history, table open information, etc.
             hero {dict} -- the player's states, data format as below:
             {
-                'las_action': {'name': 'call', 'amount': 20},
-                'position': 'utg',
+                'las_action': {'name': 'CALL', 'amount': 20},
+                'position': 'UTG',
                 'stack': 180,
                 'hole_card': ['Ad', 'Kc'],
                 'paid_amount': 20
             }
             options {list} -- list of options, data format as below:
             [
-                {'amount': 0, 'name': 'fold'},
-                {'amount': 10, 'name': 'call'},
-                {'amount': 20, 'name': 'raise'}
+                {'amount': 0, 'name': 'FOLD'},
+                {'amount': 10, 'name': 'CALL'},
+                {'amount': 20, 'name': 'RAISE'}
             ]
         """
         raise NotImplementedError('ask_action')

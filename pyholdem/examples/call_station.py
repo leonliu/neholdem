@@ -1,5 +1,6 @@
 from pyholdem.api.client import Client
 from pyholdem.api.constants import Constants
+import pyholdem.api.context as ctx
 
 
 class CallStation(Client):
@@ -14,16 +15,10 @@ class CallStation(Client):
 
         action = None
         for option in options:
-            if option['name'] == Constants.CHECK:
-                action = {"action": option['name'], "amount": option['amount']}
-                break
-            if option['name'] == Constants.CALL:
-                action = {"action": option['name'], "amount": option['amount']}
-                break
-            if option['name'] == Constants.BET:
-                action = {"action": option['name'], "amount": option['amount']}
+            if option['name'] in [Constants.CHECK, Constants.CALL, Constants.BET]:
+                action = ctx.prepare_action(option['name'], option['amount'])
                 break
 
         if not action:
-            action = {"action": 'fold', "amount": 0}
+            action = ctx.prepare_action(Constants.FOLD)
         return action

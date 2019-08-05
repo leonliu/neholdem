@@ -9,14 +9,9 @@ from pyholdem.core.card import Card
 class Range():
 
     def __init__(self, street, position):
-        if not isinstance(street, Constants.Street):
-            raise ValueError('Constants.Street')
-        if not isinstance(position, Constants.Position):
-            raise ValueError('Constants.Position')
-
         parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        excel = os.path.join(parent, 'data', str(street) + '.xlsx')
-        self._sheet = pd.read_excel(excel, sheet_name=position.name)
+        excel = os.path.join(parent, 'data', street.lower + '.xlsx')
+        self._sheet = pd.read_excel(excel, sheet_name=position)
 
     @staticmethod
     def random_action_indicator(percent=50):

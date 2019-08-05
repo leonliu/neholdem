@@ -14,17 +14,17 @@ class TestDealer(unittest.TestCase):
         dispatcher = Mock(spec=Dispatcher)
         self.table = Table(5, dispatcher, 4)
         self.btn = Player(200, 'btn')
-        self.table.seat_player(self.btn)
+        self.table.seat_player(self.btn, Mock())
         self.sb = Player(200, 'sb')
-        self.table.seat_player(self.sb)
+        self.table.seat_player(self.sb, Mock())
         self.bb = Player(200, 'bb')
-        self.table.seat_player(self.bb)
+        self.table.seat_player(self.bb, Mock())
         self.utg = Player(200, 'utg')
-        self.table.seat_player(self.utg)
+        self.table.seat_player(self.utg, Mock())
 
         self.table.shift_button(move=False)
 
-        self.dealer = Dealer(self.table, 5)
+        self.dealer = self.table.dealer
 
     def test_messages(self):
         self.table._dispatcher = Mock(spec=Dispatcher)
@@ -84,6 +84,9 @@ class TestDealer(unittest.TestCase):
                                       Card('5d'), Card('Tc'), Card('Kh')])
 
         self.table.add_community_card([Card('5d'), Card('Tc'), Card('Kh')])
+        self.table.curr_bet_amount = Mock(return_value=20)
+        self.table.curr_raise_amount = Mock(return_value=20)
+        self.table.curr_pot = Mock(return_value=60)
 
         def check_ask_action(msg, player_id, sync=True):
             msg.display()

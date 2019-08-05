@@ -74,6 +74,12 @@ class Constants():
         def __str__(self):
             return '{0}'.format(self.name).replace('_', ' ')
 
+    class HoleCardChar(Enum):
+        SUITED = 1
+        CONNECTED = 2
+        SUITED_N_CONNECTED = 3
+        PAIR = 4
+
     class MsgType(Enum):
         GAME_START = 101  # the game starts
         GAME_CLOSE = 102  # the game ends

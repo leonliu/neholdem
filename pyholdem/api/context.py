@@ -1,6 +1,63 @@
 from collections import defaultdict
 from pyholdem.api.constants import Constants
+from pyholdem.core.card import Card
 
+def prepare_raise(hero, factor, options):
+    if factor < 1:
+        raise ValueError('raise factor must be greater than 1!')
+
+    raise_option = list(filter(lambda x: x['name'] == Constants.RAISE, options))
+    if not raise_option:
+        raise ValueError('raise is not a valid option!')
+
+    amount = min(hero['stack'], raise_option[0]['amount'] * factor)
+    return prepare_action(Constants.RAISE, amount=amount)
+
+
+def prepare_bet(ctx, hero, percent_of_pot, options):
+    if percent_of_pot <= 0:
+        raise ValueError('percent must be greater than 0!')
+
+    bet_option = list(filter(lambda x: x['name'] == Constants.BET, options))
+    if not bet_option:
+        raise ValueError('bet is not a valid option!')
+
+    amount = min(hero['stack'], int(ctx.pot * percent_of_pot))
+    return prepare_action(Constants.BET, amount=amount)
+
+def prepare_call(hero, options):
+    call_option = list(filter(lambda x: x['name'] == Constants.CALL, options))
+    if not call_option:
+        raise ValueError('call is not a valid option!')
+
+    return prepare_action(Constants.CALL, amount=call_option[0]['amount'])
+
+def prepare_action(action, amount=0):
+    return {"action": action, "amount": amount}
+
+def evaluate_hole(hero):
+    if len(hero['hole_card']) != 2:
+        raise ValueError('must have 2 hole cards!')
+
+    card1 = Card(hero['hole_card'][0])
+    card2 = Card(hero['hole_card'][1])
+    if abs(card1.rank - card2.rank) == 1:
+        if card1.suit == card2.suit:
+            return Constants.HoleCardChar.SUITED_N_CONNECTED
+        return Constants.HoleCardChar.CONNECTED
+
+    if card1.rank == card2.rank:
+        return Constants.HoleCardChar.PAIR
+
+    if card1.suit == card2.suit:
+        return Constants.HoleCardChar .SUITED
+   
+
+def evaluate_community(ctx):
+    pass
+
+def evaluate_hand(ctx, hero):
+    pass
 
 class ActionSummary():
     def __init__(self, player, history):
@@ -84,6 +141,8 @@ class Context():
         self.community = [x['value'] for x in ctx_data['community_cards']]
         self.blind = ctx_data['blind']
         self.street = ctx_data['street']
+        self.raise_amount = ctx_data['raise_amount']
+        self.pot = ctx_data['pot']
         self.players = ctx_data['players']
         self.action_history = ctx_data['action_history']
 
