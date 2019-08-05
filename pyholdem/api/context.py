@@ -95,20 +95,20 @@ class ActionSummary():
     def __init__(self, player, history):
         self.history = history  # the action history of a street for a player
         self.player = player  # player, identified by position, e.g. 'utg'
-        self.is_limp_in = None  # for pre-flop, just call the blind
-        self.is_check_in = None  # for post-flop, join the bet by check
-        self.last_action_is_call = None
-        self.last_action_is_raise = None
-        self.last_action_is_check = None
-        self.is_open_raise = None  # for pre-flop, raise after the big blind
-        self.is_open_bet = None  # for post-flop, if player open betting
-        self.is_first_raise = None  # the first one raised a bet
-        self.is_3bet = None  # raise a raise
-        self.is_4bet = None  # the third raise
-        self.is_check_call = None  # check followed by a call
-        self.is_check_raise = None  # check followed by a raise
-        self.is_all_in = None  # made all-in
-        self.is_last_raise = None  # player's raise is the last one in this round
+        self.is_limp_in = False  # for pre-flop, just call the blind
+        self.is_check_in = False  # for post-flop, join the bet by check
+        self.last_action_is_call = False
+        self.last_action_is_raise = False
+        self.last_action_is_check = False
+        self.is_open_raise = False  # for pre-flop, raise after the big blind
+        self.is_open_bet = False  # for post-flop, if player open betting
+        self.is_first_raise = False  # the first one raised a bet
+        self.is_3bet = False  # raise a raise
+        self.is_4bet = False  # the third raise
+        self.is_check_call = False  # check followed by a call
+        self.is_check_raise = False  # check followed by a raise
+        self.is_all_in = False  # made all-in
+        self.is_last_raise = False  # player's raise is the last one in this round
 
     def analyzeActions(self, street, blind):
         first_action = self.history[0]
@@ -157,12 +157,12 @@ class Context():
         #     'community_cards': [{'value': '5d'}, {'value': 'Tc'}, {'value': 'Kh'}],
         #     'action_history': {
         #         'preflop': [
-        #             {'allin': False, 'player': 'sb', 'name': 'blind', 'amount': 10},
-        #             {'allin': False, 'player': 'bb', 'name': 'blind', 'amount': 20},
-        #             {'allin': False, 'player': 'utg', 'name': 'call', 'amount': 20},
-        #             {'allin': False, 'player': 'btn', 'name': 'fold', 'amount': 0},
-        #             {'allin': False, 'player': 'sb', 'name': 'call', 'amount': 20},
-        #             {'allin': False, 'player': 'bb', 'name': 'check', 'amount': 0}
+        #             {'allin': False, 'player': 'SB', 'name': 'blind', 'amount': 10},
+        #             {'allin': False, 'player': 'BB', 'name': 'blind', 'amount': 20},
+        #             {'allin': False, 'player': 'UTG', 'name': 'call', 'amount': 20},
+        #             {'allin': False, 'player': 'BTN', 'name': 'fold', 'amount': 0},
+        #             {'allin': False, 'player': 'SB', 'name': 'call', 'amount': 20},
+        #             {'allin': False, 'player': 'BB', 'name': 'check', 'amount': 0}
         #         ],
         #         'flop': [
         #             {'allin': False, 'player': 'utg', 'name': 'call', 'amount': 20}

@@ -4,7 +4,7 @@ import pyholdem.api.constants as const
 
 
 class SchemaAction(Schema):
-    player = fields.Function(lambda obj: obj.player.position.name.lower())
+    player = fields.Function(lambda obj: obj.player.position.name)
     name = EnumField(const.Constants.Action,
                      use_name=True, attribute='_option')
     amount = fields.Int(attribute='_amount')
