@@ -57,8 +57,65 @@ def evaluate_hole(hero):
     if card1.suit == card2.suit:
         return Constants.HoleCardPattern .SUITED
 
-def evaluate_hand(ctx, hero):
+
+def evaluate_completed_hand(ctx, hero):
     pass
+
+
+def evaluate_flush_draw(ctx, hero):
+    can_draw = len(ctx.community) <= 4
+    if not can_draw:
+        return Constants.HandDrawPattern.NO_DRAW
+
+    hole_cards = [Card(card_str) for card_str in hero['hole_card']]
+    community_cards = [Card(card_str) for card_str in ctx.community]
+    suits = [x.suit for x in hole_cards + community_cards]
+    community_suits = [x.suit for x in community_cards]
+
+    can_backdoor_draw = len(ctx.community) < 4
+    suit_counter = Counter(suits).most_common(1)[0][1]
+    community_suit_counter = Counter(community_suits).most_common(1)[0][1]
+
+    if suit_counter == 4 and community_suit_counter <= 3:
+        return Constants.HandDrawPattern.FLUSH_DRAW
+
+    if can_backdoor_draw and suit_counter == 3 and community_suit_counter <= 2:
+        return Constants.HandDrawPattern.BACKDOOR_FLUSH_DRAW
+
+    return Constants.HandDrawPattern.NO_DRAW
+
+def evaluate_straight_draw(ctx, hero):
+    hole_cards = [Card(card_str) for card_str in hero['hole_card']]
+    community_cards = [Card(card_str) for card_str in ctx.community]
+    ranks = sorted([x.rank for x in hole_cards + community_cards])
+    community_ranks = sorted([x.rank for x in community_cards])
+
+    if community_ranks[-1] == 12:  # we have Ace
+        community_ranks.insert(0, -1)
+    diffs = [x - community_ranks[i-1] for i, x in enumerate(community_ranks)][1:]
+
+    community_draw = False
+    for i, _ in enumerate(diffs, 2):
+        if diffs[i-2:i+1] in [[2, 1, 1], [1, 2, 1], [1, 1, 2], [1, 1, 1]]:
+            community_draw = True
+            break
+    if len(community_cards) > 4 or community_draw:
+        return Constants.HandDrawPattern.NO_DRAW
+
+    if ranks[-1] == 12:  # we have Ace
+        ranks.insert(0, -1)
+    diffs = [x - ranks[i-1] for i, x in enumerate(ranks)][1:]
+    if ranks[-1] == 12 and diffs[-3:] == [1, 1, 1]:
+        return Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
+    if ranks[-1] == 12 and diffs[:3] == [1, 1, 1]:
+        return Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
+    for i, _ in enumerate(diffs, 2):
+        if diffs[i-2:i+1] in [[2, 1, 1], [1, 2, 1], [1, 1, 2]]:
+            return Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
+        if diffs[i-2:i+1] == [1, 1, 1]:
+            return Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW
+
+    return Constants.HandDrawPattern.NO_DRAW
 
 def evaluate_community_suits(ctx):
     card_list = [Card(cstr) for cstr in ctx.community]
@@ -81,6 +138,7 @@ def evaluate_community_suits(ctx):
         return Constants.CommunitySuitPattern.DRAW_FLUSH
 
     return Constants.CommunitySuitPattern.RAINBOW
+
 
 def evaluate_community_ranks(ctx):
     card_list = [Card(cstr) for cstr in ctx.community]
@@ -105,7 +163,8 @@ def evaluate_community_ranks(ctx):
     ]
 
     draw_pattern = [
-        [0, 1], [1, 0], [0, 2], [2, 0], [0, 3], [3, 0], [2, 3], [3, 2], [4, 1], [1, 4]
+        [0, 1], [1, 0], [0, 2], [2, 0], [0, 3], [
+            3, 0], [2, 3], [3, 2], [4, 1], [1, 4]
     ]
 
     for i, _ in enumerate(diffs, 1):

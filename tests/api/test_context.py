@@ -91,3 +91,112 @@ class TestContext(unittest.TestCase):
         context.community = ['8s', '2s', '9d', 'Kh']
         ret = ctx.evaluate_community_suits(context)
         self.assertEqual(ret, Constants.CommunitySuitPattern.DRAW_FLUSH)
+
+    def test_evaluate_flush_draw(self):
+        context = Mock()
+        context.community = ['As', '9h', '8c']
+        hero = {'hole_card': ['3s', 'Js']}
+        ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.BACKDOOR_FLUSH_DRAW)
+
+        context.community = ['As', '9s', '8c']
+        hero = {'hole_card': ['3s', 'Jd']}
+        ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.BACKDOOR_FLUSH_DRAW)
+
+        context.community = ['Ac', '9c', '8c']
+        hero = {'hole_card': ['3d', 'Jh']}
+        ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+        context.community = ['As', '9s', '8c']
+        hero = {'hole_card': ['3s', 'Js']}
+        ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.FLUSH_DRAW)
+
+        context.community = ['As', '9s', '8s']
+        hero = {'hole_card': ['3d', 'Js']}
+        ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.FLUSH_DRAW)
+
+        context.community = ['As', '9s', '8s', '2s']
+        hero = {'hole_card': ['3c', 'Jd']}
+        ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+        context.community = ['As', '9s', '8s', '2h']
+        hero = {'hole_card': ['3c', 'Js']}
+        ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.FLUSH_DRAW)
+
+        context.community = ['As', '9s', '8s', '2s', 'Ts']
+        hero = {'hole_card': ['3c', 'Jd']}
+        ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+    def test_evaluate_straight_draw(self):
+        context = Mock()
+        context.community = ['As', '3h', '4c']
+        hero = {'hole_card': ['2s', 'Js']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW)
+
+        context.community = ['As', 'Kh', '4c']
+        hero = {'hole_card': ['Qd', 'Js']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW)
+
+        context.community = ['Ts', '8h', '4c']
+        hero = {'hole_card': ['7d', '6s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW)
+
+        context.community = ['Ts', '9h', '4c']
+        hero = {'hole_card': ['7d', '6s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW)
+
+        context.community = ['Ts', '9h', '4c']
+        hero = {'hole_card': ['8d', '6s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW)
+
+        context.community = ['Ts', '9h', '7c']
+        hero = {'hole_card': ['4d', '6s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW)
+
+        context.community = ['Ts', '9h', '8c']
+        hero = {'hole_card': ['2d', '4s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+        context.community = ['Ts', '9h', '8c', 'Qd']
+        hero = {'hole_card': ['2d', '4s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+        context.community = ['Ts', '9h', '8c']
+        hero = {'hole_card': ['Jh', '4s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW)
+
+        context.community = ['Ts', '9h', '4c']
+        hero = {'hole_card': ['Jh', '8s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW)
+
+        context.community = ['Ts', '9h', '8c', 'Jd']
+        hero = {'hole_card': ['Qh', '4s']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+        context.community = ['Js', '9h', '3c', 'Ac']
+        hero = {'hole_card': ['Qh', 'Td']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW)
+
+        context.community = ['Js', '9h', 'Qc', 'Kc', 'Ts']
+        hero = {'hole_card': ['Qh', 'Td']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)

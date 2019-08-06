@@ -96,6 +96,13 @@ class Constants():
         FOUR_SUITED = 4
         FIVE_SUITED = 5
 
+    class HandDrawPattern(Enum):
+        NO_DRAW = 1
+        OUTSIDE_STRAIGHT_DRAW = 2
+        INSIDE_STRAIGHT_DRAW = 3
+        FLUSH_DRAW = 4
+        BACKDOOR_FLUSH_DRAW = 5
+
     class MsgType(Enum):
         GAME_START = 101  # the game starts
         GAME_CLOSE = 102  # the game ends
