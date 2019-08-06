@@ -48,47 +48,84 @@ def evaluate_hole(hero):
     card2 = Card(hero['hole_card'][1])
     if abs(card1.rank - card2.rank) == 1:
         if card1.suit == card2.suit:
-            return Constants.HoleCardChar.SUITED_N_CONNECTED
-        return Constants.HoleCardChar.CONNECTED
+            return Constants.HoleCardPattern.SUITED_N_CONNECTED
+        return Constants.HoleCardPattern.CONNECTED
 
     if card1.rank == card2.rank:
-        return Constants.HoleCardChar.PAIR
+        return Constants.HoleCardPattern.PAIR
 
     if card1.suit == card2.suit:
-        return Constants.HoleCardChar .SUITED
-
-
-def evaluate_community(ctx):
-    pass
-
+        return Constants.HoleCardPattern .SUITED
 
 def evaluate_hand(ctx, hero):
     pass
 
+def evaluate_community_suits(ctx):
+    card_list = [Card(cstr) for cstr in ctx.community]
+    suits = sorted([x.suit for x in card_list])
+    suit_counter = Counter(suits).most_common(1)[0][1]
 
-def evaluate_ranks(cards):
-    card_list = [Card(cstr) for cstr in cards]
+    if suit_counter == 1:
+        return Constants.CommunitySuitPattern.RAINBOW
+
+    if suit_counter == 3:
+        return Constants.CommunitySuitPattern.TRIPLE_SUITED
+
+    if suit_counter == 4:
+        return Constants.CommunitySuitPattern.FOUR_SUITED
+
+    if suit_counter == 5:
+        return Constants.CommunitySuitPattern.FIVE_SUITED
+
+    if suit_counter == 2 and len(card_list) <= 4:
+        return Constants.CommunitySuitPattern.DRAW_FLUSH
+
+    return Constants.CommunitySuitPattern.RAINBOW
+
+def evaluate_community_ranks(ctx):
+    card_list = [Card(cstr) for cstr in ctx.community]
     ranks = sorted([x.rank for x in card_list])
-    rank_counter = Counter(ranks)
-    if rank_counter.most_common(1)[0][1] == 2:
-        # pair
-        pass
-    if rank_counter.most_common(1)[0][1] == 3:
-        # triple
-        pass
+    rank_counter = Counter(ranks).most_common(1)[0][1]
+
+    pair = False
+    can_draw = len(ranks) <= 4
+    if rank_counter == 4:
+        return Constants.CommunityRankPattern.FOUR
+    if rank_counter == 3:
+        return Constants.CommunityRankPattern.TRIPLE
+    if rank_counter == 2:
+        pair = True
 
     if ranks[-1] == 12:  # we have Ace
         ranks.insert(0, -1)
 
     diffs = [x - ranks[i-1] for i, x in enumerate(ranks)][1:]
-    max_diff = max(diffs)
-    min_diff = min(diffs)
-    if max_diff == min_diff == 1:
-        # straight
-        pass
-    if min_diff > 4:
-        # not straight
-        pass
+    straight_pattern = [
+        [1, 1], [2, 1], [1, 2], [2, 2], [3, 1], [1, 3]
+    ]
+
+    draw_pattern = [
+        [0, 1], [1, 0], [0, 2], [2, 0], [0, 3], [3, 0], [2, 3], [3, 2], [4, 1], [1, 4]
+    ]
+
+    for i, _ in enumerate(diffs, 1):
+        if diffs[i-1:i+1] in straight_pattern:
+            return Constants.CommunityRankPattern.STRAIGHT
+
+    if not can_draw:
+        if pair:
+            return Constants.CommunityRankPattern.PAIR
+        return Constants.CommunityRankPattern.NOT_STRAIGHT
+
+    for i, _ in enumerate(diffs, 1):
+        if diffs[i-1:i+1] in draw_pattern:
+            if pair:
+                return Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR
+            return Constants.CommunityRankPattern.DRAW_STRAIGHT
+    if pair:
+        return Constants.CommunityRankPattern.PAIR
+
+    return Constants.CommunityRankPattern.NOT_STRAIGHT
 
 
 class ActionSummary():
