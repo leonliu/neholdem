@@ -8,24 +8,24 @@ class TestRange(unittest.TestCase):
     def test_action_for_hand(self):
         preflop = Range(Constants.PREFLOP, Constants.UTG)
         action = preflop.action_for_hand('Ts')
-        self.assertEqual(action, Constants.Action.FOLD)
+        self.assertEqual(action, Constants.FOLD)
 
         action = preflop.action_for_hand('AA')
-        self.assertEqual(action, Constants.Action.RAISE)
+        self.assertEqual(action, Constants.RAISE)
 
         call_freq = raise_freq = 0
         for _ in range(100):
             action = preflop.action_for_hand('TT')
             
-            if action == Constants.Action.CALL:
+            if action == Constants.CALL:
                 call_freq += 1
             else:
                 raise_freq += 1
-            self.assertIn(action, [Constants.Action.CALL, Constants.Action.RAISE])
+            self.assertIn(action, [Constants.CALL, Constants.RAISE])
         print(call_freq, raise_freq)
 
         action = preflop.action_for_hand('Q4o')
-        self.assertEqual(action, Constants.Action.CALL)
+        self.assertEqual(action, Constants.CALL)
 
     def test_get_cards_notation(self):
         result = Range.get_cards_notation('As', 'Qs')

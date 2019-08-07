@@ -181,6 +181,7 @@ class Table():
         self._community_cards.clear()
         for seat in self._seats:
             seat.hand_reset()
+        self._recorder.clear_history()
 
     def round_reset(self):
         for seat in self._seats:

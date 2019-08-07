@@ -72,13 +72,13 @@ class Range():
         row_idx = self._sheet.index[self._sheet['HAND']
                                     == pocket_notation].tolist()
         if not row_idx:
-            return Constants.Action.FOLD
+            return Constants.Action.FOLD.name
         choices = [
-            Constants.Action.CALL,
-            Constants.Action.RAISE,
-            Constants.Action.FOLD
+            Constants.Action.CALL.name,
+            Constants.Action.RAISE.name,
+            Constants.Action.FOLD.name
         ]
         prob = []
         for choice in choices:
-            prob.append(self._sheet.at[row_idx[0], choice.name])
+            prob.append(self._sheet.at[row_idx[0], choice])
         return np.random.choice(choices, p=prob)
