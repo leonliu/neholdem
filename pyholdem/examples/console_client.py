@@ -1,5 +1,5 @@
 #coding: utf8
-
+import os
 from functools import reduce
 from pyholdem.api.client import Client
 from pyholdem.api.constants import Constants
@@ -26,6 +26,8 @@ class ConsoleClient(Client):
         self.position = None
 
     def game_start(self, blind, player_data):
+        os.system('clear')
+
         info = []
         info.append(
             f"**** Game Start Hold'em No-Limit: BLIND ({blind}/{2*blind}) ****")
@@ -48,6 +50,8 @@ class ConsoleClient(Client):
         # self._wait_input()
 
     def hand_start(self, table, hand, players):
+        os.system('clear')
+
         info = []
         info.append(f"\nTexas Hold'em Hand # {hand} start ...")
         info.append(

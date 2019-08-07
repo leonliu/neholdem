@@ -1,6 +1,4 @@
 import itertools
-import os
-import json
 from functools import reduce
 from pyholdem.core.card import Card
 from pyholdem.api.constants import Constants
@@ -33,6 +31,7 @@ class Evaluator():
         Returns:
             int -- hand rank varied from 1 to 7462, the less the better
         """
+
         if len(hole_cards) != 2 or len(board) > 5 or len(board) < 3:
             raise ValueError(f'Invalid number of cards: {len(hole_cards)}, {len(board)}')
 
@@ -127,25 +126,3 @@ class Evaluator():
         """
         return 1 - float(hand_rank) / float(LookupTable.MAX_RANGE_HIGH_CARD)
 
-    @classmethod
-    def get_preflop_equity(cls, hole):
-        """Gets the preflop equity of the hand (hole cards)
-
-        Arguments:
-            hole {list} -- list of two hole card strings
-        Returns:
-            float  -- the equity of the hand
-        """
-        if not isinstance(hole, list):
-            raise ValueError('list expected!')
-        if not hole or len(hole) != 2:
-            raise ValueError('list of two card strings expected!')
-        if not cls.preflop_equity:
-            base_dir = os.path.dirname(
-                os.path.dirname(os.path.abspath(__file__)))
-            json_file = os.path.join(base_dir, 'data', 'preflop_equity.json')
-            with open(json_file, 'r') as fp:
-                cls.preflop_equity = json.load(fp)
-
-        key = Card.get_cards_notation(hole[0], hole[1])
-        return cls.preflop_equity[key]
