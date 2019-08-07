@@ -106,6 +106,11 @@ class TestContext(unittest.TestCase):
         context.community = ['As', '9s', '8c']
         hero = {'hole_card': ['3s', 'Jd']}
         ret = ctx.evaluate_flush_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+        context.community = ['As', '9s', '8c']
+        hero = {'hole_card': ['3c', 'Jc']}
+        ret = ctx.evaluate_flush_draw(context, hero)
         self.assertEqual(ret, Constants.HandDrawPattern.BACKDOOR_FLUSH_DRAW)
 
         context.community = ['Ac', '9c', '8c']
@@ -121,7 +126,7 @@ class TestContext(unittest.TestCase):
         context.community = ['As', '9s', '8s']
         hero = {'hole_card': ['3d', 'Js']}
         ret = ctx.evaluate_flush_draw(context, hero)
-        self.assertEqual(ret, Constants.HandDrawPattern.FLUSH_DRAW)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
 
         context.community = ['As', '9s', '8s', '2s']
         hero = {'hole_card': ['3c', 'Jd']}
@@ -131,7 +136,7 @@ class TestContext(unittest.TestCase):
         context.community = ['As', '9s', '8s', '2h']
         hero = {'hole_card': ['3c', 'Js']}
         ret = ctx.evaluate_flush_draw(context, hero)
-        self.assertEqual(ret, Constants.HandDrawPattern.FLUSH_DRAW)
+        self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
 
         context.community = ['As', '9s', '8s', '2s', 'Ts']
         hero = {'hole_card': ['3c', 'Jd']}
@@ -209,6 +214,7 @@ class TestContext(unittest.TestCase):
         hero = {'hole_card': ['8h', 'Qs']}
         ret = ctx.evaluate_straight_draw(context, hero)
         self.assertEqual(ret, Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW)
+
 
     def test_evaluate_completed_hand(self):
         context = Mock()

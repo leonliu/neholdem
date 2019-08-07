@@ -116,7 +116,11 @@ class Dealer(object):
 
     def _deal_hole_card(self, players):
         for p in players:
-            cards = self._deck.draw(2)
+            cards = []
+            if self._table.config.deal_big_cards:
+                cards = self._deck.draw_big_hole()
+            else:
+                cards = self._deck.draw(2)
             p.add_hole_card(cards)
             self._send_hole_card_dealed(p, cards)
 

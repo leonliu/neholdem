@@ -27,3 +27,7 @@ class TestDeck(unittest.TestCase):
 
         self.deck.shuffle()
         self.assertEqual(len(self.deck._cards), 52)
+
+    def test_draw_big_hole(self):
+        ret = self.deck.draw_big_hole()
+        print(str(ret[0]), str(ret[1]))

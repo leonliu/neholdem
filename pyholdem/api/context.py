@@ -168,23 +168,18 @@ def is_backdoor_flush_draw(ctx, hero):
 
 
 def evaluate_flush_draw(ctx, hero):
-    can_draw = len(ctx.community) <= 4
-    if not can_draw:
+    suit_1 = hero['hole_card'][0][1]
+    suit_2 = hero['hole_card'][1][1]
+    if len(ctx.community) > 4 or suit_1 != suit_2:
         return Constants.HandDrawPattern.NO_DRAW
 
-    hole_cards = [Card(card_str) for card_str in hero['hole_card']]
-    community_cards = [Card(card_str) for card_str in ctx.community]
-    suits = [x.suit for x in hole_cards + community_cards]
-    community_suits = [x.suit for x in community_cards]
+    suits = [x[1] for x in hero['hole_card'] + ctx.community]
+    max_suit = Counter(suits).most_common(1)[0]
 
-    can_backdoor_draw = len(ctx.community) < 4
-    suit_counter = Counter(suits).most_common(1)[0][1]
-    community_suit_counter = Counter(community_suits).most_common(1)[0][1]
-
-    if suit_counter == 4 and community_suit_counter <= 3:
+    if max_suit[1] == 4 and suit_1 == max_suit[0]:
         return Constants.HandDrawPattern.FLUSH_DRAW
 
-    if can_backdoor_draw and suit_counter == 3 and community_suit_counter <= 2:
+    if len(ctx.community) < 4 and max_suit[1] == 3 and max_suit[0] == suit_1:
         return Constants.HandDrawPattern.BACKDOOR_FLUSH_DRAW
 
     return Constants.HandDrawPattern.NO_DRAW

@@ -26,7 +26,7 @@ class ConsoleClient(Client):
         self.position = None
 
     def game_start(self, blind, player_data):
-        os.system('clear')
+        os.system('cls' if os.name == 'nt' else 'clear')
 
         info = []
         info.append(
@@ -50,7 +50,7 @@ class ConsoleClient(Client):
         # self._wait_input()
 
     def hand_start(self, table, hand, players):
-        os.system('clear')
+        os.system('cls' if os.name == 'nt' else 'clear')
 
         info = []
         info.append(f"\nTexas Hold'em Hand # {hand} start ...")

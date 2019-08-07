@@ -7,6 +7,7 @@ from pyholdem.core.recorder import Recorder
 from pyholdem.core.pot import Pot
 from pyholdem.core.dealer import Dealer
 from pyholdem.api.constants import Constants
+from pyholdem.utils.config import Config
 
 
 class Table():
@@ -86,6 +87,7 @@ class Table():
         self._dispatcher = dispatcher
         self._recorder = Recorder()
         self._dealer = Dealer(self, blind)
+        self._config = Config()
 
     @property
     def table_id(self):
@@ -118,6 +120,10 @@ class Table():
     @property
     def dealer(self):
         return self._dealer
+
+    @property
+    def config(self):
+        return self._config
 
     def get_player(self, uuid):
         for hero in self._players:

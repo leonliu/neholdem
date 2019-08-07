@@ -42,6 +42,22 @@ class Deck(object):
                 self._cards.remove(card)
         return cards
 
+    def draw_big_hole(self):
+        """Draws big hole cards, be suited or connected
+        """
+        cards = []
+        while not cards:
+            sample = random.sample(self._cards, k=2)
+            card1 = sample[0]
+            card2 = sample[1]
+            if card1.suit == card2.suit or abs(card1.rank - card2.rank) < 2:
+                cards = sample
+
+        for card in cards:
+            self._cards.remove(card)
+
+        return cards
+
     def remove(self, card):
         """Removes specified card from deck. If card is not in the deck, a
         ValueError is raised.
