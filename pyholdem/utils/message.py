@@ -162,7 +162,7 @@ class Message(object):
         data = {
             'context': {
                 'blind': table.blind,
-                'street': str(street),
+                'street': street.name,
                 'players': schema_others.dump(table.players),
                 'community_cards': schemas.SchemaCard(many=True).dump(table.community_cards),
                 'raise_amount': table.curr_raise_amount(),

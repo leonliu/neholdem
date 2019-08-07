@@ -62,6 +62,10 @@ class TestContext(unittest.TestCase):
         ret = ctx.evaluate_community_ranks(context)
         self.assertEqual(ret, Constants.CommunityRankPattern.NOT_STRAIGHT)
 
+        context.community = ['2s', '3d', '4c', '5h', '6d']
+        ret = ctx.evaluate_community_ranks(context)
+        self.assertEqual(ret, Constants.CommunityRankPattern.STRAIGHT)
+
     def test_eval_community_suits(self):
         context = Mock()
         context.community = ['8s', '8d', '8c']

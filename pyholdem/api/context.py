@@ -1,6 +1,7 @@
 from collections import defaultdict, Counter
 from pyholdem.api.constants import Constants
 from pyholdem.core.card import Card
+from pyholdem.utils.evaluator import Evaluator
 
 
 def prepare_raise(hero, factor, options):
@@ -55,11 +56,86 @@ def evaluate_hole(hero):
         return Constants.HoleCardPattern.PAIR
 
     if card1.suit == card2.suit:
-        return Constants.HoleCardPattern .SUITED
+        return Constants.HoleCardPattern.SUITED
 
 
 def evaluate_completed_hand(ctx, hero):
-    pass
+    hole_cards = [Card(card_str) for card_str in hero['hole_card']]
+    community_cards = [Card(card_str) for card_str in ctx.community]
+    (rank, best_hand) = Evaluator.evaluate(hole_cards, community_cards)
+
+    if set(hole_cards).isdisjoint(set(best_hand)):
+        return Constants.HandPattern.MISS
+
+    rank_level = Evaluator.get_hand_rank_class(rank)
+    c1_rank = hole_cards[0].rank
+    c2_rank = hole_cards[1].rank
+    ret = Constants.HandPattern.MISS
+    tbd = False
+
+    if rank_level == Constants.RankOfHand.STRAIGHT_FLUSH:
+        ret = Constants.HandPattern.STRAIGHT_FLUSH
+    elif rank_level == Constants.RankOfHand.FOUR_OF_A_KIND:
+        rank_counter = Counter([x.rank for x in community_cards])
+        if rank_counter.most_common(1)[0][1] == 4:
+            ret = Constants.HandPattern.FOUR_OF_KIND
+    elif rank_level == Constants.RankOfHand.FULL_HOUSE:
+        ret = Constants.HandPattern.FULL_HOUSE
+    elif rank_level == Constants.RankOfHand.FLUSH:
+        ret = Constants.HandPattern.FLUSH
+    elif rank_level == Constants.RankOfHand.STRAIGHT:
+        ret = Constants.HandPattern.STRAIGHT
+    elif rank_level == Constants.RankOfHand.THREE_OF_A_KIND:
+        rank_counter = Counter([x.rank for x in community_cards])
+        if rank_counter.most_common(1)[0][1] == 2:
+            ret = Constants.HandPattern.TRIPLE
+        elif rank_counter.most_common(1)[0][1] == 1:
+            ret = Constants.HandPattern.SET
+    elif rank_level == Constants.RankOfHand.TWO_PAIR:
+        rank_counter = Counter([x.rank for x in best_hand])
+        if rank_counter[c1_rank] == rank_counter[c2_rank] == 2:
+            if c1_rank != c2_rank:
+                ret = Constants.HandPattern.TWO_PAIR
+            else:
+                # we have one pair and it contributes to the best hand
+                tbd = True
+        elif rank_counter[c1_rank] == 2 or rank_counter[c2_rank] == 2:
+            tbd = True
+        else:
+            ret = Constants.HandPattern.MISS
+
+    if rank_level == Constants.RankOfHand.ONE_PAIR or tbd:
+        max_rank = max([x.rank for x in best_hand])
+        min_rank = min([x.rank for x in best_hand])
+        rank_counter = Counter([x.rank for x in best_hand])
+
+        if c1_rank == c2_rank:
+            if c1_rank == max_rank:
+                ret = Constants.HandPattern.SUPER_PAIR
+            elif c1_rank == min_rank:
+                ret = Constants.HandPattern.LOW_PAIR
+            else:
+                ret = Constants.HandPattern.MID_PAIR
+        else:
+            pair_rank = -1
+            if rank_counter[c1_rank] == 2:
+                pair_rank = c1_rank
+            elif rank_counter[c2_rank] == 2:
+                pair_rank = c2_rank
+            if pair_rank < 0:
+                ret = Constants.HandPattern.MISS
+            elif pair_rank == max_rank:
+                ret = Constants.HandPattern.HIGH_PAIR
+            elif pair_rank == min_rank:
+                ret = Constants.HandPattern.LOW_PAIR
+            else:
+                ret = Constants.HandPattern.MID_PAIR
+    elif rank_level == Constants.RankOfHand.HIGH_CARD:
+        max_community_rank = max([x.rank for x in community_cards])
+        if c1_rank > max_community_rank and c2_rank > max_community_rank:
+            ret = Constants.HandPattern.TWO_HIGH
+
+    return ret
 
 
 def evaluate_flush_draw(ctx, hero):
@@ -84,6 +160,7 @@ def evaluate_flush_draw(ctx, hero):
 
     return Constants.HandDrawPattern.NO_DRAW
 
+
 def evaluate_straight_draw(ctx, hero):
     hole_cards = [Card(card_str) for card_str in hero['hole_card']]
     community_cards = [Card(card_str) for card_str in ctx.community]
@@ -92,7 +169,8 @@ def evaluate_straight_draw(ctx, hero):
 
     if community_ranks[-1] == 12:  # we have Ace
         community_ranks.insert(0, -1)
-    diffs = [x - community_ranks[i-1] for i, x in enumerate(community_ranks)][1:]
+    diffs = [x - community_ranks[i-1]
+             for i, x in enumerate(community_ranks)][1:]
 
     community_draw = False
     for i, _ in enumerate(diffs, 2):
@@ -116,6 +194,7 @@ def evaluate_straight_draw(ctx, hero):
             return Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW
 
     return Constants.HandDrawPattern.NO_DRAW
+
 
 def evaluate_community_suits(ctx):
     card_list = [Card(cstr) for cstr in ctx.community]
@@ -243,25 +322,25 @@ class Context():
     def __init__(self, ctx_data):
         # {
         #     'blind': 5,
-        #     'street': 'flop',
+        #     'street': 'FLOP',
         #     'players': [
-        #         {'position': 'btn', 'paid_amount': 0, 'stack': 200},
-        #         {'position': 'sb', 'paid_amount': 20, 'stack': 180},
-        #         {'position': 'bb', 'paid_amount': 20, 'stack': 180},
-        #         {'position': 'utg', 'paid_amount': 20, 'stack': 180}
+        #         {'position': 'BTN', 'paid_amount': 0, 'stack': 200},
+        #         {'position': 'SB', 'paid_amount': 20, 'stack': 180},
+        #         {'position': 'BB', 'paid_amount': 20, 'stack': 180},
+        #         {'position': 'UTG', 'paid_amount': 20, 'stack': 180}
         #     ],
         #     'community_cards': [{'value': '5d'}, {'value': 'Tc'}, {'value': 'Kh'}],
         #     'action_history': {
-        #         'preflop': [
-        #             {'allin': False, 'player': 'SB', 'name': 'blind', 'amount': 10},
-        #             {'allin': False, 'player': 'BB', 'name': 'blind', 'amount': 20},
-        #             {'allin': False, 'player': 'UTG', 'name': 'call', 'amount': 20},
-        #             {'allin': False, 'player': 'BTN', 'name': 'fold', 'amount': 0},
-        #             {'allin': False, 'player': 'SB', 'name': 'call', 'amount': 20},
-        #             {'allin': False, 'player': 'BB', 'name': 'check', 'amount': 0}
+        #         'PREFLOP': [
+        #             {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
+        #             {'allin': False, 'player': 'BB', 'name': 'BLIND', 'amount': 20},
+        #             {'allin': False, 'player': 'UTG', 'name': 'CALL', 'amount': 20},
+        #             {'allin': False, 'player': 'BTN', 'name': 'FOLD', 'amount': 0},
+        #             {'allin': False, 'player': 'SB', 'name': 'CALL', 'amount': 20},
+        #             {'allin': False, 'player': 'BB', 'name': 'CHECK', 'amount': 0}
         #         ],
-        #         'flop': [
-        #             {'allin': False, 'player': 'utg', 'name': 'call', 'amount': 20}
+        #         'FLOP': [
+        #             {'allin': False, 'player': 'UTG', 'name': 'CALL', 'amount': 20}
         #         ]
         #     }
         # }

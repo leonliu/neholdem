@@ -74,6 +74,22 @@ class Constants():
         def __str__(self):
             return '{0}'.format(self.name).replace('_', ' ')
 
+    class HandPattern(Enum):
+        MISS = 1
+        TWO_HIGH = 2
+        LOW_PAIR = 3
+        MID_PAIR = 4
+        HIGH_PAIR = 5
+        SUPER_PAIR = 6
+        TWO_PAIR = 7
+        TRIPLE = 8
+        SET = 9
+        STRAIGHT = 10
+        FLUSH = 11
+        FULL_HOUSE = 12
+        FOUR_OF_KIND = 13
+        STRAIGHT_FLUSH = 14
+
     class HoleCardPattern(Enum):
         SUITED = 1
         CONNECTED = 2
