@@ -29,25 +29,3 @@ class TestRange(unittest.TestCase):
 
         action = preflop.action_for_hand('66')
         self.assertIn(action, [Constants.CALL, Constants.RAISE])
-
-    def test_get_cards_notation(self):
-        result = Range.get_cards_notation('As', 'Qs')
-        self.assertEqual(result, 'AQs')
-
-        result = Range.get_cards_notation('Qs', 'As')
-        self.assertEqual(result, 'AQs')
-
-        result = Range.get_cards_notation(Card('Qs'), Card('As'))
-        self.assertEqual(result, 'AQs')
-
-        result = Range.get_cards_notation('Td', 'Tc')
-        self.assertEqual(result, 'TT')
-
-        result = Range.get_cards_notation('9h', '2d')
-        self.assertEqual(result, '92o')
-
-        result = Range.get_cards_notation('2d', '9h')
-        self.assertEqual(result, '92o')
-
-        result = Range.get_cards_notation(Card('2d'), Card('9h'))
-        self.assertEqual(result, '92o')

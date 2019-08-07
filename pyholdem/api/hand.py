@@ -15,49 +15,9 @@ class Hand():
     # pre-loaded dictionary storing the preflop equities
     preflop_equity = {}
 
-    @classmethod
-    def string_of_hand(cls, hand):
-        """Returns a string representation of the hand, the card values are
-        seperated with comma in the string, e.g. 'As, Qd, 9h, 8h, 2c'.
+    
 
-        Arguments:
-            hand {list} -- list of Card instances
-
-        Returns:
-            string -- a string composed by card values
-        """
-        result = str()
-        first = True
-        for card in hand:
-            if first:
-                result += str(card)
-                first = False
-            else:
-                result += ", {}".format(str(card))
-        return result
-
-    @classmethod
-    def get_preflop_equity(cls, hand):
-        """Gets the preflop equity of the hand (hole cards)
-
-        Arguments:
-            hand {list} -- list of two hole card strings
-        Returns:
-            float  -- the equity of the hand
-        """
-        if not isinstance(hand, list):
-            raise ValueError('list expected!')
-        if not hand or len(hand) != 2:
-            raise ValueError('list of two card strings expected!')
-        if not cls.preflop_equity:
-            base_dir = os.path.dirname(
-                os.path.dirname(os.path.abspath(__file__)))
-            json_file = os.path.join(base_dir, 'data', 'preflop_equity.json')
-            with open(json_file, 'r') as fp:
-                cls.preflop_equity = json.load(fp)
-
-        key = Range.get_cards_notation(hand[0], hand[1])
-        return cls.preflop_equity[key]
+    
 
     @classmethod
     def calc_hand_rank(cls, hole, community):

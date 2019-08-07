@@ -198,12 +198,17 @@ class TestContext(unittest.TestCase):
         context.community = ['Js', '9h', '3c', 'Ac']
         hero = {'hole_card': ['Qh', 'Td']}
         ret = ctx.evaluate_straight_draw(context, hero)
-        self.assertEqual(ret, Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW)
+        self.assertEqual(ret, Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW)
 
         context.community = ['Js', '9h', 'Qc', 'Kc', 'Ts']
         hero = {'hole_card': ['Qh', 'Td']}
         ret = ctx.evaluate_straight_draw(context, hero)
         self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+        context.community = ['Th', 'Jc', 'Ks']
+        hero = {'hole_card': ['8h', 'Qs']}
+        ret = ctx.evaluate_straight_draw(context, hero)
+        self.assertEqual(ret, Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW)
 
     def test_evaluate_completed_hand(self):
         context = Mock()

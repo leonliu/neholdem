@@ -1,3 +1,5 @@
+#coding: utf8
+
 from functools import reduce
 from pyholdem.api.client import Client
 from pyholdem.api.constants import Constants
@@ -10,6 +12,13 @@ class ConsoleClient(Client):
         Constants.BET: 'b',
         Constants.RAISE: 'r',
         Constants.FOLD: 'f'
+    }
+
+    suit_symbol = {
+        's': '♠',
+        'd': '♦',
+        'c': '♣',
+        'h': '♥'
     }
 
     def __init__(self):
@@ -60,7 +69,10 @@ class ConsoleClient(Client):
 
     def round_start(self, street, community):
         if community:
-            print(f"*** {street} *** [{', '.join(community)}]")
+            comm = []
+            for cstr in community:
+                comm.append(cstr[0] + self.suit_symbol[cstr[1]])
+            print(f"*** {street} *** [{', '.join(comm)}]")
         else:
             print(f"*** {street} ***")
         # self._wait_input()
@@ -83,11 +95,15 @@ class ConsoleClient(Client):
 
     def hole_cards_dealed(self, player, cards):
         print("*** HOLE CARDS ***")
-        print(f"Dealt to {player}: [{', '.join(cards)}]")
+        hole = []
+        for cstr in cards:
+            hole.append(cstr[0] + self.suit_symbol[cstr[1]])
+        print(f"Dealt to {player}: [{', '.join(hole)}]")
         # self._wait_input()
 
     def player_out(self, table, player):
-        print(f"Player {player['name']} (#{player['uuid']}): leave table #{table}")
+        print(
+            f"Player {player['name']} (#{player['uuid']}): leave table #{table}")
         # self._wait_input()
 
     def ask_action(self, context, hero, options):

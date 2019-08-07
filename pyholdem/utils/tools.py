@@ -3,7 +3,6 @@ import json
 from collections import OrderedDict
 from operator import itemgetter
 from pyholdem.api.monte_carlo import Simulation
-from pyholdem.api.range import Range
 from pyholdem.core.card import Card
 
 
@@ -16,13 +15,13 @@ def create_preflop_equity_table():
             rank_2 = Card.STR_RANKS[j]
             pair = [rank_1 + 'c', rank_2 + 'd']
             (equity, _) = Simulation.run_simulation(pair, [], iterations=15000)
-            key = Range.get_cards_notation(pair[0], pair[1])
+            key = Card.get_cards_notation(pair[0], pair[1])
             equity_dict[key] = equity
 
             if rank_1 != rank_2:
                 pair = [rank_1 + 'c', rank_2 + 'c']
                 (equity, _) = Simulation.run_simulation(pair, [], iterations=15000)
-                key = Range.get_cards_notation(pair[0], pair[1])
+                key = Card.get_cards_notation(pair[0], pair[1])
                 equity_dict[key] = equity
 
     equity_dict = OrderedDict(sorted(equity_dict.items(), key=itemgetter(1)))

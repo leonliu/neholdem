@@ -29,6 +29,19 @@ def prepare_bet(ctx, hero, percent_of_pot, options):
     return prepare_action(Constants.BET, amount=amount)
 
 
+def prepare_allin(hero, options):
+    bet_option = list(filter(lambda x: x['name'] == Constants.BET, options))
+    if bet_option:
+        return prepare_action(Constants.BET, amount=hero['stack'])
+
+    raise_option = list(
+        filter(lambda x: x['name'] == Constants.RAISE, options))
+    if raise_option:
+        return prepare_action(Constants.RAISE, amount=hero['stack'])
+
+    raise ValueError('No valid option for all-in!')
+
+
 def prepare_call(hero, options):
     call_option = list(filter(lambda x: x['name'] == Constants.CALL, options))
     if not call_option:
@@ -138,6 +151,22 @@ def evaluate_completed_hand(ctx, hero):
     return ret
 
 
+def is_inside_straight_draw(ctx, hero):
+    return evaluate_straight_draw(ctx, hero) == Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
+
+
+def is_outside_straight_draw(ctx, hero):
+    return evaluate_straight_draw(ctx, hero) == Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW
+
+
+def is_flush_draw(ctx, hero):
+    return evaluate_flush_draw(ctx, hero) == Constants.HandDrawPattern.FLUSH_DRAW
+
+
+def is_backdoor_flush_draw(ctx, hero):
+    return evaluate_flush_draw(ctx, hero) == Constants.HandDrawPattern.BACKDOOR_FLUSH_DRAW
+
+
 def evaluate_flush_draw(ctx, hero):
     can_draw = len(ctx.community) <= 4
     if not can_draw:
@@ -173,27 +202,31 @@ def evaluate_straight_draw(ctx, hero):
              for i, x in enumerate(community_ranks)][1:]
 
     community_draw = False
+    ret = Constants.HandDrawPattern.NO_DRAW
+
     for i, _ in enumerate(diffs, 2):
         if diffs[i-2:i+1] in [[2, 1, 1], [1, 2, 1], [1, 1, 2], [1, 1, 1]]:
             community_draw = True
             break
     if len(community_cards) > 4 or community_draw:
-        return Constants.HandDrawPattern.NO_DRAW
+        return ret
 
+    has_ace = False
     if ranks[-1] == 12:  # we have Ace
         ranks.insert(0, -1)
-    diffs = [x - ranks[i-1] for i, x in enumerate(ranks)][1:]
-    if ranks[-1] == 12 and diffs[-3:] == [1, 1, 1]:
-        return Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
-    if ranks[-1] == 12 and diffs[:3] == [1, 1, 1]:
-        return Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
-    for i, _ in enumerate(diffs, 2):
-        if diffs[i-2:i+1] in [[2, 1, 1], [1, 2, 1], [1, 1, 2]]:
-            return Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
-        if diffs[i-2:i+1] == [1, 1, 1]:
-            return Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW
+        has_ace = True
 
-    return Constants.HandDrawPattern.NO_DRAW
+    diffs = [x - ranks[i-1] for i, x in enumerate(ranks)][1:]
+    for i, _ in enumerate(diffs, 2):
+        if diffs[i-2:i+1] == [1, 1, 1]:
+            if has_ace and i in (2, len(diffs) - 1):
+                ret = Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
+            else:
+                ret = Constants.HandDrawPattern.OUTSIDE_STRAIGHT_DRAW
+        elif diffs[i-2:i+1] in [[2, 1, 1], [1, 2, 1], [1, 1, 2]]:
+            ret = Constants.HandDrawPattern.INSIDE_STRAIGHT_DRAW
+
+    return ret
 
 
 def evaluate_community_suits(ctx):

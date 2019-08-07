@@ -39,5 +39,24 @@ class TestCard(unittest.TestCase):
         product2 = Card.prime_product_from_rankbits(rank_bits)
         self.assertEqual(product1, product2)
 
-    if __name__ == '__main__':
-        unittest.main()
+    def test_get_cards_notation(self):
+        result = Card.get_cards_notation('As', 'Qs')
+        self.assertEqual(result, 'AQs')
+
+        result = Card.get_cards_notation('Qs', 'As')
+        self.assertEqual(result, 'AQs')
+
+        result = Card.get_cards_notation(Card('Qs'), Card('As'))
+        self.assertEqual(result, 'AQs')
+
+        result = Card.get_cards_notation('Td', 'Tc')
+        self.assertEqual(result, 'TT')
+
+        result = Card.get_cards_notation('9h', '2d')
+        self.assertEqual(result, '92o')
+
+        result = Card.get_cards_notation('2d', '9h')
+        self.assertEqual(result, '92o')
+
+        result = Card.get_cards_notation(Card('2d'), Card('9h'))
+        self.assertEqual(result, '92o')

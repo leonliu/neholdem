@@ -127,12 +127,11 @@ class Dealer(object):
         elif street in (Constants.Street.TURN, Constants.Street.RIVER):
             num_of_cards = 1
 
-        cards = []
         if num_of_cards > 0:
             cards = self._deck.draw(num_of_cards)
             self._table.add_community_card(cards)
 
-        return cards
+        return self._table.community_cards
 
     def _end_hand(self, hand_num, show_card=False):
         pot = self._table.create_pot()

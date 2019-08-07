@@ -2,7 +2,6 @@ from collections import defaultdict
 from pyholdem.core.deck import Deck
 from pyholdem.core.card import Card
 from pyholdem.utils.evaluator import Evaluator
-from pyholdem.api.range import Range
 
 
 class Simulation():
@@ -17,7 +16,7 @@ class Simulation():
             while True:
                 cards = deck.draw_random(n=2, pop=False)
                 cards = sorted(cards, key=lambda x: x.rank, reverse=True)
-                comb = Range.get_cards_notation(cards[0], cards[1])
+                comb = Card.get_cards_notation(cards[0], cards[1])
                 if not opp_range:
                     break
                 elif comb in opp_range:
