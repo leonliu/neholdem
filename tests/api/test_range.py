@@ -27,6 +27,9 @@ class TestRange(unittest.TestCase):
         action = preflop.action_for_hand('Q4o')
         self.assertEqual(action, Constants.CALL)
 
+        action = preflop.action_for_hand('66')
+        self.assertIn(action, [Constants.CALL, Constants.RAISE])
+
     def test_get_cards_notation(self):
         result = Range.get_cards_notation('As', 'Qs')
         self.assertEqual(result, 'AQs')
