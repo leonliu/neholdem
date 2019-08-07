@@ -204,3 +204,105 @@ class TestContext(unittest.TestCase):
         hero = {'hole_card': ['Qh', 'Td']}
         ret = ctx.evaluate_straight_draw(context, hero)
         self.assertEqual(ret, Constants.HandDrawPattern.NO_DRAW)
+
+    def test_evaluate_completed_hand(self):
+        context = Mock()
+        context.community = ['2c', '2h', '4c']
+        hero = {'hole_card': ['2s', '2d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.FOUR_OF_KIND)
+
+        context.community = ['2c', '2h', '2s', '2d']
+        hero = {'hole_card': ['As', '9c']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MISS)
+
+        context.community = ['5c', '5h', 'Tc']
+        hero = {'hole_card': ['2s', '5d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.TRIPLE)
+
+        context.community = ['5c', '9h', 'Tc']
+        hero = {'hole_card': ['5s', '5d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.SET)
+
+        context.community = ['5c', '5h', 'Tc', '5d']
+        hero = {'hole_card': ['As', 'Qs']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MISS)
+
+        context.community = ['Ac', 'Ah', 'Qc', 'Qd', '2s']
+        hero = {'hole_card': ['5s', '5d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MISS)
+
+        context.community = ['Ac', 'Ah', 'Qc', '7s', '2s']
+        hero = {'hole_card': ['Qs', '5d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MID_PAIR)
+
+        context.community = ['5c', '5h', 'Qc', '7s', '2s']
+        hero = {'hole_card': ['Qs', '4d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.HIGH_PAIR)
+
+        context.community = ['Qs', '5d', 'Qc', '7s', '2s']
+        hero = {'hole_card': ['Ac', 'Ah']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.SUPER_PAIR)
+
+        context.community = ['Ac', 'Ah', '5c', '5d', '2s']
+        hero = {'hole_card': ['Ts', 'Td']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MID_PAIR)
+
+        context.community = ['Ac', 'Ah', '9c', '5d', '2s']
+        hero = {'hole_card': ['Ts', '2d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.LOW_PAIR)
+
+        context.community = ['9c', '8h', '5c']
+        hero = {'hole_card': ['Ts', 'Td']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.SUPER_PAIR)
+
+        context.community = ['9c', '8h', '5c']
+        hero = {'hole_card': ['7s', '7d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MID_PAIR)
+
+        context.community = ['9c', '8h', '5c']
+        hero = {'hole_card': ['3s', '3d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.LOW_PAIR)
+
+        context.community = ['Tc', '8h', '5c']
+        hero = {'hole_card': ['Ts', '4d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.HIGH_PAIR)
+
+        context.community = ['9c', '8h', '5c']
+        hero = {'hole_card': ['Ts', '8d']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MID_PAIR)
+
+        context.community = ['9c', '8h', '5c']
+        hero = {'hole_card': ['Ks', '5s']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.LOW_PAIR)
+
+        context.community = ['9c', '9h', '5c']
+        hero = {'hole_card': ['Ks', '4s']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MISS)
+
+        context.community = ['9c', '8h', '5c']
+        hero = {'hole_card': ['Ks', 'Ts']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.TWO_HIGH)
+
+        context.community = ['9c', '8h', '5c']
+        hero = {'hole_card': ['Ks', '3s']}
+        ret = ctx.evaluate_completed_hand(context, hero)
+        self.assertEqual(ret, Constants.HandPattern.MISS)

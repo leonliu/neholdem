@@ -1,8 +1,8 @@
-from enum import Enum
+from enum import IntEnum
 
 
 class Constants():
-    class Action(Enum):
+    class Action(IntEnum):
         BLIND = 1
         CHECK = 2
         CALL = 3
@@ -19,7 +19,7 @@ class Constants():
     BET = Action.BET.name
     FOLD = Action.FOLD.name
 
-    class Position(Enum):
+    class Position(IntEnum):
         UNKNOWN = 99
         BTN = 0
         SB = 1
@@ -44,7 +44,7 @@ class Constants():
     HJ = Position.HJ.name
     CO = Position.CO.name
 
-    class Street(Enum):
+    class Street(IntEnum):
         UNKNOWN = 99
         PREFLOP = 0
         FLOP = 1
@@ -60,7 +60,7 @@ class Constants():
     TURN = Street.TURN.name
     RIVER = Street.RIVER.name
 
-    class RankOfHand(Enum):
+    class RankOfHand(IntEnum):
         STRAIGHT_FLUSH = 1
         FOUR_OF_A_KIND = 2
         FULL_HOUSE = 3
@@ -74,7 +74,7 @@ class Constants():
         def __str__(self):
             return '{0}'.format(self.name).replace('_', ' ')
 
-    class HandPattern(Enum):
+    class HandPattern(IntEnum):
         MISS = 1
         TWO_HIGH = 2
         LOW_PAIR = 3
@@ -90,13 +90,13 @@ class Constants():
         FOUR_OF_KIND = 13
         STRAIGHT_FLUSH = 14
 
-    class HoleCardPattern(Enum):
+    class HoleCardPattern(IntEnum):
         SUITED = 1
         CONNECTED = 2
         SUITED_N_CONNECTED = 3
         PAIR = 4
 
-    class CommunityRankPattern(Enum):
+    class CommunityRankPattern(IntEnum):
         PAIR = 1
         TRIPLE = 2
         FOUR = 3
@@ -105,21 +105,21 @@ class Constants():
         DRAW_STRAIGHT_N_PAIR = 6
         NOT_STRAIGHT = 7
 
-    class CommunitySuitPattern(Enum):
+    class CommunitySuitPattern(IntEnum):
         RAINBOW = 1
         DRAW_FLUSH = 2
         TRIPLE_SUITED = 3
         FOUR_SUITED = 4
         FIVE_SUITED = 5
 
-    class HandDrawPattern(Enum):
+    class HandDrawPattern(IntEnum):
         NO_DRAW = 1
         OUTSIDE_STRAIGHT_DRAW = 2
         INSIDE_STRAIGHT_DRAW = 3
         FLUSH_DRAW = 4
         BACKDOOR_FLUSH_DRAW = 5
 
-    class MsgType(Enum):
+    class MsgType(IntEnum):
         GAME_START = 101  # the game starts
         GAME_CLOSE = 102  # the game ends
         HAND_START = 103  # a hand of game starts

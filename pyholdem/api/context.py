@@ -77,7 +77,7 @@ def evaluate_completed_hand(ctx, hero):
         ret = Constants.HandPattern.STRAIGHT_FLUSH
     elif rank_level == Constants.RankOfHand.FOUR_OF_A_KIND:
         rank_counter = Counter([x.rank for x in community_cards])
-        if rank_counter.most_common(1)[0][1] == 4:
+        if rank_counter.most_common(1)[0][1] < 4:
             ret = Constants.HandPattern.FOUR_OF_KIND
     elif rank_level == Constants.RankOfHand.FULL_HOUSE:
         ret = Constants.HandPattern.FULL_HOUSE
