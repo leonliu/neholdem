@@ -7,15 +7,15 @@ class TestRange(unittest.TestCase):
 
     def test_action_for_hand(self):
         preflop = Range(Constants.PREFLOP, Constants.UTG)
-        action = preflop.action_for_hand('Ts')
-        self.assertEqual(action, Constants.FOLD)
 
-        action = preflop.action_for_hand('AA')
+        hero = {'hole_card': ['Ah', 'As']}
+        action = preflop.action_for_hand(hero)
         self.assertEqual(action, Constants.RAISE)
 
         call_freq = raise_freq = 0
+        hero = {'hole_card': ['Th', 'Td']}
         for _ in range(100):
-            action = preflop.action_for_hand('TT')
+            action = preflop.action_for_hand(hero)
             
             if action == Constants.CALL:
                 call_freq += 1
@@ -24,8 +24,10 @@ class TestRange(unittest.TestCase):
             self.assertIn(action, [Constants.CALL, Constants.RAISE])
         print(call_freq, raise_freq)
 
-        action = preflop.action_for_hand('Q4o')
+        hero = {'hole_card': ['Qs', '4c']}
+        action = preflop.action_for_hand(hero)
         self.assertEqual(action, Constants.CALL)
 
-        action = preflop.action_for_hand('66')
+        hero = {'hole_card': ['6d', '6s']}
+        action = preflop.action_for_hand(hero)
         self.assertIn(action, [Constants.CALL, Constants.RAISE])

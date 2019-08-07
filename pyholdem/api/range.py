@@ -24,15 +24,16 @@ class Range():
         """
         return random.randrange(100) < percent
 
-    def action_for_hand(self, pocket_notation):
+    def action_for_hand(self, hero):
         """Proposes the action according to the pre-defined range table.
 
         Arguments:
-            pocket_notation {str} -- string notation of the pocket cards, e.g. 'AKo'
+            hero {dict} -- hero info
 
         Returns:
             Constants.Action -- the suggested action type
         """
+        pocket_notation = Card.get_cards_notation(hero['hole_card'][0], hero['hole_card'][1])
         row_idx = self._sheet.index[self._sheet['HAND']
                                     == pocket_notation].tolist()
         if not row_idx:
