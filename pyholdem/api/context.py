@@ -354,6 +354,9 @@ class Context():
         # {
         #     'blind': 5,
         #     'street': 'FLOP',
+        #     'whos_turn': 'UTG',
+        #     'raise_amount': 0,
+        #     'pot': 80,
         #     'players': [
         #         {'position': 'BTN', 'paid_amount': 0, 'stack': 200},
         #         {'position': 'SB', 'paid_amount': 20, 'stack': 180},
@@ -379,6 +382,7 @@ class Context():
         self.community = [x['value'] for x in ctx_data['community_cards']]
         self.blind = ctx_data['blind']
         self.street = ctx_data['street']
+        self.whos_turn = ctx_data['whos_turn']
         self.raise_amount = ctx_data['raise_amount']
         self.pot = ctx_data['pot']
         self.players = ctx_data['players']
@@ -443,6 +447,34 @@ class Context():
             if summary.player == player:
                 ret = summary
                 break
+        return ret
+
+    def get_cur_facing_bet(self, hero):
+        if hero['position'] != self.whos_turn:
+            return Constants.FACING_NOTHING
+
+        history = [x['name'] for x in self.action_history[self.street]]
+        action_counter = Counter(history)
+
+        ret = Constants.FACING_NOTHING
+        raise_count = action_counter[Constants.RAISE]
+        bet_count = action_counter[Constants.BET]
+        call_count = action_counter[Constants.CALL]
+        blind_count = action_counter[Constants.BLIND]
+
+        if raise_count == 2:
+            ret = Constants.FACING_3_BET
+        elif raise_count == 3:
+            ret = Constants.FACING_4_BET
+        elif raise_count == 4:
+            ret = Constants.FACING_5_BET
+        elif raise_count == 1 and blind_count > 0:
+            ret = Constants.FACING_OPEN
+        elif raise_count == 0 and bet_count > 0:
+            ret = Constants.FACING_OPEN
+        elif raise_count == 0 and call_count > 0 and blind_count > 0:
+            ret = Constants.FACING_LIMP
+
         return ret
 
     def get_position_info(self, me):

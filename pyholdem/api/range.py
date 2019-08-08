@@ -24,26 +24,31 @@ class Range():
         """
         return random.randrange(100) < percent
 
-    def action_for_hand(self, hero):
+    def action_for_hand(self, context, hero):
         """Proposes the action according to the pre-defined range table.
 
         Arguments:
+            context {Context} -- Context object
             hero {dict} -- hero info
 
         Returns:
             Constants.Action -- the suggested action type
         """
-        pocket_notation = Card.get_cards_notation(hero['hole_card'][0], hero['hole_card'][1])
-        row_idx = self._sheet.index[self._sheet['HAND']
-                                    == pocket_notation].tolist()
-        if not row_idx:
-            return Constants.Action.FOLD.name
+        pocket = Card.get_cards_notation(hero['hole_card'][0], hero['hole_card'][1])
         choices = [
-            Constants.Action.CALL.name,
-            Constants.Action.RAISE.name,
-            Constants.Action.FOLD.name
+            Constants.CALL,
+            Constants.RAISE,
+            Constants.FOLD
         ]
+
+        face = context.get_cur_facing_bet(hero)
+        if face == Constants.FACING_NOTHING:
+            return Constants.CALL
+
+        selector = lambda df: (df.HAND == pocket) & (df.FACE == face)
+        row = self._sheet[selector].squeeze('rows')
+
         prob = []
         for choice in choices:
-            prob.append(self._sheet.at[row_idx[0], choice])
+            prob.append(row.at[choice])
         return np.random.choice(choices, p=prob)

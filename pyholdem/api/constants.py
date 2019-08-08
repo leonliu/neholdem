@@ -13,6 +13,7 @@ class Constants():
         def __str__(self):
             return '{0}'.format(self.name).lower()
 
+    BLIND = Action.BLIND.name
     CHECK = Action.CHECK.name
     CALL = Action.CALL.name
     RAISE = Action.RAISE.name
@@ -59,6 +60,14 @@ class Constants():
     FLOP = Street.FLOP.name
     TURN = Street.TURN.name
     RIVER = Street.RIVER.name
+
+    # Facing action pattern
+    FACING_NOTHING = 'NOTHING'
+    FACING_LIMP = 'LIMP'
+    FACING_OPEN = 'OPEN'
+    FACING_3_BET = '3BET'
+    FACING_4_BET = '4BET'
+    FACING_5_BET = '5BET'
 
     class RankOfHand(IntEnum):
         STRAIGHT_FLUSH = 1

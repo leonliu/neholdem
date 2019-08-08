@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import Mock
 import pyholdem.api.context as ctx
 from pyholdem.api.constants import Constants
+from pyholdem.api.context import Context
 
 class TestContext(unittest.TestCase):
     def test_eval_community_rank(self):
@@ -317,3 +318,116 @@ class TestContext(unittest.TestCase):
         hero = {'hole_card': ['Ks', '3s']}
         ret = ctx.evaluate_completed_hand(context, hero)
         self.assertEqual(ret, Constants.HandPattern.MISS)
+
+    def test_get_cur_facing_bet(self):
+        data = {
+            'blind': 5,
+            'street': 'PREFLOP',
+            'whos_turn': 'BTN',
+            'raise_amount': 0,
+            'pot': 50,
+            'players': [
+                {'position': 'BTN', 'paid_amount': 0, 'stack': 200},
+                {'position': 'SB', 'paid_amount': 20, 'stack': 180},
+                {'position': 'BB', 'paid_amount': 20, 'stack': 180},
+                {'position': 'UTG', 'paid_amount': 20, 'stack': 180}
+            ],
+            'community_cards': [],
+            'action_history': {
+                'PREFLOP': [
+                    {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
+                    {'allin': False, 'player': 'BB', 'name': 'BLIND', 'amount': 20},
+                    {'allin': False, 'player': 'UTG', 'name': 'CALL', 'amount': 20}
+                ]
+            }
+        }
+        context = Context(data)
+        hero = {'position': 'BTN'}
+        ret = context.get_cur_facing_bet(hero)
+        self.assertEqual(ret, Constants.FACING_LIMP)
+
+        context.action_history = {
+            'PREFLOP': [
+                {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
+                {'allin': False, 'player': 'BB', 'name': 'BLIND', 'amount': 20},
+                {'allin': False, 'player': 'UTG', 'name': 'RAISE', 'amount': 40}
+            ]
+        }
+
+        ret = context.get_cur_facing_bet(hero)
+        self.assertEqual(ret, Constants.FACING_OPEN)
+
+        context.action_history = {
+            'PREFLOP': [
+                {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
+                {'allin': False, 'player': 'BB', 'name': 'BLIND', 'amount': 20},
+                {'allin': False, 'player': 'UTG', 'name': 'RAISE', 'amount': 40},
+                {'allin': False, 'player': 'BTN', 'name': 'CALL', 'amount': 40}
+            ]
+        }
+        context.whos_turn = 'SB'
+        hero = {'position': 'SB'}
+        ret = context.get_cur_facing_bet(hero)
+        self.assertEqual(ret, Constants.FACING_OPEN)
+
+        context.action_history = {
+            'PREFLOP': [
+                {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
+                {'allin': False, 'player': 'BB', 'name': 'BLIND', 'amount': 20},
+                {'allin': False, 'player': 'UTG', 'name': 'RAISE', 'amount': 40},
+                {'allin': False, 'player': 'BTN', 'name': 'CALL', 'amount': 40},
+                {'allin': False, 'player': 'SB', 'name': 'RAISE', 'amount': 60}
+            ]
+        }
+        context.whos_turn = 'BB'
+        hero = {'position': 'BB'}
+        ret = context.get_cur_facing_bet(hero)
+        self.assertEqual(ret, Constants.FACING_3_BET)
+
+        context.action_history = {
+            'PREFLOP': [
+                {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
+                {'allin': False, 'player': 'BB', 'name': 'BLIND', 'amount': 20},
+                {'allin': False, 'player': 'UTG', 'name': 'RAISE', 'amount': 40},
+                {'allin': False, 'player': 'BTN', 'name': 'CALL', 'amount': 40},
+                {'allin': False, 'player': 'SB', 'name': 'RAISE', 'amount': 60},
+                {'allin': False, 'player': 'BB', 'name': 'RAISE', 'amount': 80}
+            ]
+        }
+        context.whos_turn = 'UTG'
+        hero = {'position': 'UTG'}
+        ret = context.get_cur_facing_bet(hero)
+        self.assertEqual(ret, Constants.FACING_4_BET)
+
+        context.action_history = {
+            'PREFLOP': [
+                {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
+                {'allin': False, 'player': 'BB', 'name': 'BLIND', 'amount': 20},
+                {'allin': False, 'player': 'UTG', 'name': 'RAISE', 'amount': 40},
+                {'allin': False, 'player': 'BTN', 'name': 'CALL', 'amount': 40},
+                {'allin': False, 'player': 'SB', 'name': 'RAISE', 'amount': 60},
+                {'allin': False, 'player': 'BB', 'name': 'RAISE', 'amount': 80},
+                {'allin': False, 'player': 'UTG', 'name': 'RAISE', 'amount': 100}
+            ]
+        }
+        context.whos_turn = 'BTN'
+        hero = {'position': 'BTN'}
+        ret = context.get_cur_facing_bet(hero)
+        self.assertEqual(ret, Constants.FACING_5_BET)
+
+        context.action_history = {
+            'PREFLOP': [
+                {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
+                {'allin': False, 'player': 'BB', 'name': 'BLIND', 'amount': 20},
+                {'allin': False, 'player': 'UTG', 'name': 'RAISE', 'amount': 40},
+                {'allin': False, 'player': 'BTN', 'name': 'CALL', 'amount': 40},
+                {'allin': False, 'player': 'SB', 'name': 'RAISE', 'amount': 60},
+                {'allin': False, 'player': 'BB', 'name': 'RAISE', 'amount': 80},
+                {'allin': False, 'player': 'UTG', 'name': 'RAISE', 'amount': 100},
+                {'allin': False, 'player': 'BTN', 'name': 'FOLD', 'amount': 0}
+            ]
+        }
+        context.whos_turn = 'SB'
+        hero = {'position': 'SB'}
+        ret = context.get_cur_facing_bet(hero)
+        self.assertEqual(ret, Constants.FACING_5_BET)
