@@ -22,3 +22,4 @@ if __name__ == '__main__':
         wrapper(start_game, True)
     else:
         start_game()
+ 

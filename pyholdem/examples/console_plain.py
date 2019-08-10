@@ -72,20 +72,19 @@ class ConsoleClient(Client):
         # self._wait_input()
 
     def round_start(self, street, community):
+        print(f"*** {street} ***\n")
         if community:
             comm = []
             for cstr in community:
                 comm.append(cstr[0] + self.suit_symbol[cstr[1]])
-            print(f"*** {street} *** [{', '.join(comm)}]")
-        else:
-            print(f"*** {street} ***")
+            print(f"{', '.join(comm)}\n")   
         # self._wait_input()
 
     def player_taken_action(self, name, action):
         if action['amount'] > 0:
-            print(f"{name}: {action['name'].lower()}s {action['amount']}")
+            print(f"{name}: {action['name'].lower()}s {action['amount']}\n")
         else:
-            print(f"{name}: {action['name'].lower()}s")
+            print(f"{name}: {action['name'].lower()}s\n")
         # self._wait_input()
 
     def show_down(self, player, hole, board, hand):
@@ -102,7 +101,7 @@ class ConsoleClient(Client):
         hole = []
         for cstr in cards:
             hole.append(cstr[0] + self.suit_symbol[cstr[1]])
-        print(f"Dealt to {player}: [{', '.join(hole)}]")
+        print(f"Dealt to {player}: [{', '.join(hole)}]\n")
         # self._wait_input()
 
     def player_out(self, table, player):
@@ -111,6 +110,22 @@ class ConsoleClient(Client):
         # self._wait_input()
 
     def ask_action(self, context, hero, options):
+        info = []
+        comm = []
+        for cstr in context.community:
+            comm.append(cstr[0] + self.suit_symbol[cstr[1]])
+        info.append(f"Pot: {context.pot} Community: [{', '.join(comm)}]")
+        for player in context.players:
+            if player['position'] != hero['position']:
+                info.append(f"Player[{player['position']}]: ${player['stack']}")
+
+        hole = []
+        for cstr in hero['hole_card']:
+            hole.append(cstr[0] + self.suit_symbol[cstr[1]])
+        info.append(f"Hero[{hero['position']}]: ${hero['stack']} [{', '.join(hole)}]")
+
+        print("\n".join(info))
+
         allowed_actions = []
         for option in options:
             abbrevation = self.abbrevation_map[option['name']]
