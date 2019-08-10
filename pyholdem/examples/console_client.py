@@ -125,7 +125,7 @@ class TUI():
         return decision
 
 
-class ConsoleClient(Client):
+class ConsoleClientTui(Client):
     abbrevation_map = {
         Constants.CHECK: 'k',
         Constants.CALL: 'c',
@@ -142,7 +142,7 @@ class ConsoleClient(Client):
     }
 
     def __init__(self, stdscr, blind):
-        super(ConsoleClient, self).__init__()
+        super(ConsoleClientTui, self).__init__()
         self.position = None
         self.tui = TUI(stdscr, blind)
         self.players_info = []
@@ -283,7 +283,7 @@ class ConsoleClient(Client):
         amount_prompt = f"amount [{min_amount}, {max_amount}]:"
         self.tui.display_prompt(amount_prompt)
         post = self.tui.get_input()
-        
+       
         try:
             amount = int(post)
         except ValueError:

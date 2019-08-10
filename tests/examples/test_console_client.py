@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch, Mock
-from pyholdem.examples.console_client import ConsoleClient
+from pyholdem.examples.console_client import ConsoleClientTui
 from pyholdem.core.dealer import Dealer
 from pyholdem.core.table import Table
 from pyholdem.core.player import Player
@@ -15,7 +15,7 @@ class TestConsoleClient(unittest.TestCase):
     @patch('builtins.input')
     def test_receive_message(self, mock_input):
 
-        client = ConsoleClient()
+        client = ConsoleClientTui()
         dispatcher = Dispatcher()
         table = Table(10, dispatcher, num_of_seats=2)
 
@@ -57,7 +57,7 @@ class TestConsoleClient(unittest.TestCase):
         dealer._send_game_end(942, [fish, hero])
 
     def test_ask_action(self):
-        client = ConsoleClient()
+        client = ConsoleClientTui()
         dispatcher = Dispatcher()
         table = Table(10, dispatcher, num_of_seats=2)
 

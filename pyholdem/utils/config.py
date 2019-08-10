@@ -5,6 +5,7 @@ class Config():
 
     def __init__(self):
         self.deal_big_cards = False
+        self.use_tui = False
         self._load()
 
     def _load(self):
@@ -13,3 +14,4 @@ class Config():
         with open(json_file, 'r') as json_fp:
             config = json.load(json_fp)
             self.deal_big_cards = config['deal_big_cards']
+            self.use_tui = config['use_tui']
