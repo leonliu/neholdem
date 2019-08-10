@@ -1,4 +1,4 @@
 {
     "deal_big_cards": true,
-    "use_tui": false
+    "use_tui": true
 }

@@ -31,7 +31,8 @@ class TUI():
         self.title_window.bkgd(" ", curses.color_pair(4))
         title = "No-Limit Texas Hold'Em {}/{}".format(self.blind, 2*self.blind)
         pos_x = (width // 2) - (len(title) // 2)
-        self.title_window.addstr(0, pos_x, title, curses.color_pair(1) | curses.A_BOLD)
+        self.title_window.addstr(
+            0, pos_x, title, curses.color_pair(1) | curses.A_BOLD)
 
         self.screen.hline(1, 0, curses.ACS_HLINE, width)
 
@@ -63,7 +64,8 @@ class TUI():
             pos_y += 1
 
         pos_x = 0
-        self.board_window.addstr(pos_y, pos_x, "Pot: {}".format(pot), curses.color_pair(2))
+        self.board_window.addstr(
+            pos_y, pos_x, "Pot: {}".format(pot), curses.color_pair(2))
         pos_y += 1
 
         if community:
@@ -102,9 +104,10 @@ class TUI():
     def display_prompt(self, prompt, delay=0):
         self.input_window.erase()
 
-        pos_y = pos_x = 0
-        self.input_window.addstr(pos_y, pos_x, prompt, curses.color_pair(3))
-        self.input_window.move(pos_y, pos_x+len(prompt)+1)
+        if prompt:
+            pos_y = pos_x = 0
+            self.input_window.addstr(pos_y, pos_x, prompt, curses.color_pair(3))
+            self.input_window.move(pos_y, pos_x+len(prompt)+1)
 
         self.input_window.refresh()
 
@@ -173,6 +176,11 @@ class ConsoleClientTui(Client):
         self.tui.display_log(info)
 
     def hand_start(self, table, hand, players):
+        self.players_info.clear()
+        self.pot = 0
+        self.community_info = ""
+        self.hole_info = ""
+
         info = []
         info.append(f"Texas Hold'em Hand # {hand} start ...")
         info.append(
@@ -263,18 +271,21 @@ class ConsoleClientTui(Client):
                 decision[0][1] == Constants.RAISE.lower():
             amount = self._wait_amount(hero['stack'], decision[0][2])
 
+        self.tui.display_prompt("")
+
         return {"action": decision[0][1], "amount": amount}
 
     def _wait_action(self, allowed_actions):
         abbrevs_n_names = reduce(
             lambda x, y: x + [f"{y[0]}<{y[1]}>"], allowed_actions, [])
         action_prompt = "enter action [" + ', '.join(abbrevs_n_names) + "]:"
-        
+
         self.tui.display_prompt(action_prompt)
         decision = self.tui.get_input()
 
         if decision not in [x[0] for x in allowed_actions]:
-            self.tui.display_prompt('invalid action name, try again ...', delay=1)
+            self.tui.display_prompt(
+                'invalid action name, try again ...', delay=1)
             return self._wait_action(allowed_actions)
 
         return list(filter(lambda x: x[0] == decision, allowed_actions))
@@ -283,11 +294,12 @@ class ConsoleClientTui(Client):
         amount_prompt = f"amount [{min_amount}, {max_amount}]:"
         self.tui.display_prompt(amount_prompt)
         post = self.tui.get_input()
-       
+
         try:
             amount = int(post)
         except ValueError:
-            self.tui.display_prompt("a number is expected, try again ...", delay=1)
+            self.tui.display_prompt(
+                "a number is expected, try again ...", delay=1)
             return self._wait_amount(max_amount, min_amount)
 
         if amount < min_amount or amount > max_amount:
