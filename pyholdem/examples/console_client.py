@@ -10,14 +10,16 @@ class TUI():
     def __init__(self, stdscr, blind):
         stdscr.clear()
         self.screen = stdscr
+        self.title_window = None
         self.board_window = None
         self.log_window = None
         self.input_window = None
         self.blind = blind
 
-        curses.init_pair(1, curses.COLOR_CYAN, curses.COLOR_BLACK)
+        curses.init_pair(1, curses.COLOR_BLUE, curses.COLOR_MAGENTA)
         curses.init_pair(2, curses.COLOR_BLACK, curses.COLOR_CYAN)
         curses.init_pair(3, curses.COLOR_GREEN, curses.COLOR_BLACK)
+        curses.init_pair(4, curses.COLOR_BLACK, curses.COLOR_MAGENTA)
 
         self.layout_windows()
 
@@ -25,25 +27,28 @@ class TUI():
         height, width = self.screen.getmaxyx()
 
         # Title
-        self.screen.addstr(
-            0, 0,
-            "No-Limit Texas Hold'Em {}/{}".format(self.blind, 2*self.blind),
-            curses.color_pair(1))
+        self.title_window = self.screen.derwin(1, width, 0, 0)
+        self.title_window.bkgd(" ", curses.color_pair(4))
+        title = "No-Limit Texas Hold'Em {}/{}".format(self.blind, 2*self.blind)
+        pos_x = (width // 2) - (len(title) // 2)
+        self.title_window.addstr(0, pos_x, title, curses.color_pair(1) | curses.A_BOLD)
+
         self.screen.hline(1, 0, curses.ACS_HLINE, width)
 
         # Board section
-        self.board_window = curses.newwin(height - 9, width, 2, 0)
+        self.board_window = self.screen.derwin(height - 9, width, 2, 0)
         self.screen.hline(height - 7, 0, curses.ACS_HLINE, width)
 
         # Log section
-        self.log_window = curses.newwin(4, width, height - 6, 0)
+        self.log_window = self.screen.derwin(4, width, height - 6, 0)
         self.screen.hline(height - 2, 0, curses.ACS_HLINE, width)
 
         # Input section
         self.screen.addch(height - 1, 0, '>')
-        self.input_window = curses.newwin(1, width - 2, height - 1, 2)
+        self.input_window = self.screen.derwin(1, width - 2, height - 1, 2)
         # self.input_window.timeout(-1)  # blocking read
 
+        self.title_window.refresh()
         self.screen.refresh()
 
     def display_board(self, players=None, pot=0, community=None, hole=None):

@@ -156,3 +156,8 @@
     @classmethod
     def is_flush_draw(cls, hole, community):
     ```
+## environment setup
+
+The console client use curses library, for Windows, you have to install a support library:
+
+    pip install windows-curses
