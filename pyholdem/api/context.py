@@ -459,7 +459,6 @@ class Context():
         ret = Constants.FACING_NOTHING
         raise_count = action_counter[Constants.RAISE]
         bet_count = action_counter[Constants.BET]
-        call_count = action_counter[Constants.CALL]
         blind_count = action_counter[Constants.BLIND]
 
         if raise_count == 2:
@@ -472,7 +471,7 @@ class Context():
             ret = Constants.FACING_OPEN
         elif raise_count == 0 and bet_count > 0:
             ret = Constants.FACING_OPEN
-        elif raise_count == 0 and call_count > 0 and blind_count > 0:
+        elif raise_count == 0 and blind_count > 0:
             ret = Constants.FACING_LIMP
 
         return ret

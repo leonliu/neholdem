@@ -1,13 +1,15 @@
+from curses import wrapper
 from pyholdem.examples.console_client import ConsoleClient
 from pyholdem.examples.call_station import CallStation
-from pyholdem.api.game import setup_config, start
+import pyholdem.api.game as game
 
-config = setup_config(100, 40, 5)
-
-hero = ConsoleClient()
-villain = CallStation()
-config.register_player('hero', hero)
-config.register_player('villain', villain)
+def start_game(stdscr):
+    config = game.setup_config(100, 2000, 5)
+    hero = ConsoleClient(stdscr, 5)
+    villain = CallStation()
+    config.register_player('hero', hero)
+    config.register_player('villain', villain)
+    game.start(config)
 
 if __name__ == '__main__':
-    start(config)
+    wrapper(start_game)
