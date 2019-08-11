@@ -107,12 +107,13 @@ class Constants():
 
     class CommunityRankPattern(IntEnum):
         PAIR = 1
-        TRIPLE = 2
-        FOUR = 3
-        STRAIGHT = 4
-        DRAW_STRAIGHT = 5
-        DRAW_STRAIGHT_N_PAIR = 6
-        NOT_STRAIGHT = 7
+        TWO_PAIR = 2
+        TRIPLE = 3
+        FOUR = 4
+        STRAIGHT = 5
+        DRAW_STRAIGHT = 6
+        DRAW_STRAIGHT_N_PAIR = 7
+        NOT_STRAIGHT = 8
 
     class CommunitySuitPattern(IntEnum):
         RAINBOW = 1

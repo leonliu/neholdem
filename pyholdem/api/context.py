@@ -54,6 +54,47 @@ def prepare_action(action, amount=0):
     return {"action": action, "amount": amount}
 
 
+def compare_rank(mine, other):
+    """check if the card rank is greater than other.
+    Arguments:
+        mine {str} -- e.g. 'As'
+        other {str} -- e.g. 'Kd'
+
+    ret:
+        1, if greater; 0, if equal; -1, if less
+    """
+    card1 = Card(mine)
+    card2 = Card(other)
+    ret = 0
+    if card1.rank > card2.rank:
+        ret = 1
+    elif card1.rank < card2.rank:
+        ret = -1
+
+    return ret
+
+def max_rank(mine, others):
+    """get the one who has highest rank from mine card and given cards
+
+    Arguments:
+        mine {str} -- e.g. 'As'
+        others {list} -- ['5d', 'Kh', '9c']
+
+    Returns:
+        list -- a list of card which has highest rank
+    """
+    cards = [mine] + others
+    ret = list()
+    highest = 0
+    for x in cards:
+        if x.rank > highest:
+            ret.clear()
+            ret.append(x)
+        elif x.rank == highest:
+            ret.append(x)
+    
+    return ret
+
 def evaluate_hole(hero):
     if len(hero['hole_card']) != 2:
         raise ValueError('must have 2 hole cards!')
@@ -224,8 +265,17 @@ def evaluate_straight_draw(ctx, hero):
     return ret
 
 
-def evaluate_community_suits(ctx):
-    card_list = [Card(cstr) for cstr in ctx.community]
+def evaluate_community_suits(ctx, street=None):
+    if street == Constants.PREFLOP:
+        raise ValueError('no community cards on preflop!')
+
+    str_list = list()
+    if street:
+        str_list = ctx.community[:Constants.Street[street].value + 2]
+    else:
+        str_list = ctx.community
+
+    card_list = [Card(cstr) for cstr in str_list]
     suits = sorted([x.suit for x in card_list])
     suit_counter = Counter(suits).most_common(1)[0][1]
 
@@ -247,51 +297,61 @@ def evaluate_community_suits(ctx):
     return Constants.CommunitySuitPattern.RAINBOW
 
 
-def evaluate_community_ranks(ctx):
-    card_list = [Card(cstr) for cstr in ctx.community]
-    ranks = sorted([x.rank for x in card_list])
-    rank_counter = Counter(ranks).most_common(1)[0][1]
+def evaluate_community_ranks(ctx, street=None):
+    if street == Constants.PREFLOP:
+        raise ValueError('no community cards on preflop!')
 
-    pair = False
-    can_draw = len(ranks) <= 4
-    if rank_counter == 4:
-        return Constants.CommunityRankPattern.FOUR
-    if rank_counter == 3:
-        return Constants.CommunityRankPattern.TRIPLE
-    if rank_counter == 2:
-        pair = True
+    str_list = list()
+    if street:
+        str_list = ctx.community[:Constants.Street[street].value + 2]
+    else:
+        str_list = ctx.community
+
+    card_list = [Card(cstr) for cstr in str_list]
+    ranks = sorted([x.rank for x in card_list])
+    count = Counter(ranks).most_common()
 
     if ranks[-1] == 12:  # we have Ace
         ranks.insert(0, -1)
 
     diffs = [x - ranks[i-1] for i, x in enumerate(ranks)][1:]
-    straight_pattern = [
-        [1, 1], [2, 1], [1, 2], [2, 2], [3, 1], [1, 3]
-    ]
+    ret = Constants.CommunityRankPattern.NOT_STRAIGHT
+
+    if count[0][1] == 4:
+        ret = Constants.CommunityRankPattern.FOUR
+    elif count[0][1] == 3:
+        ret = Constants.CommunityRankPattern.TRIPLE
+    elif count[0][1] == count[1][1] == 2:
+        ret = Constants.CommunityRankPattern.TWO_PAIR
+    elif count[0][1] == 2:
+        ret = Constants.CommunityRankPattern.PAIR
+    else:
+        straight_pattern = [
+            [1, 1], [2, 1], [1, 2], [2, 2], [3, 1], [1, 3]
+        ]
+
+        for i, _ in enumerate(diffs, 1):
+            if diffs[i-1:i+1] in straight_pattern:
+                ret = Constants.CommunityRankPattern.STRAIGHT
+                break
 
     draw_pattern = [
         [0, 1], [1, 0], [0, 2], [2, 0], [0, 3], [
             3, 0], [2, 3], [3, 2], [4, 1], [1, 4]
     ]
+    if len(ranks) <= 4:  # can draw
+        for i, _ in enumerate(diffs, 1):
+            if diffs[i-1:i+1] in draw_pattern:
+                if ret in [
+                        Constants.CommunityRankPattern.PAIR,
+                        Constants.CommunityRankPattern.TWO_PAIR
+                    ]:
+                    ret = Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR
+                else:
+                    ret = Constants.CommunityRankPattern.DRAW_STRAIGHT
+                break
 
-    for i, _ in enumerate(diffs, 1):
-        if diffs[i-1:i+1] in straight_pattern:
-            return Constants.CommunityRankPattern.STRAIGHT
-
-    if not can_draw:
-        if pair:
-            return Constants.CommunityRankPattern.PAIR
-        return Constants.CommunityRankPattern.NOT_STRAIGHT
-
-    for i, _ in enumerate(diffs, 1):
-        if diffs[i-1:i+1] in draw_pattern:
-            if pair:
-                return Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR
-            return Constants.CommunityRankPattern.DRAW_STRAIGHT
-    if pair:
-        return Constants.CommunityRankPattern.PAIR
-
-    return Constants.CommunityRankPattern.NOT_STRAIGHT
+    return ret
 
 
 class ActionSummary():
