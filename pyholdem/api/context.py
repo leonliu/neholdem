@@ -73,7 +73,7 @@ def compare_rank(mine, other):
 
     return ret
 
-def max_rank(mine, others):
+def max_rank_ones(mine, others):
     """get the one who has highest rank from mine card and given cards
 
     Arguments:
