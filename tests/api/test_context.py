@@ -5,6 +5,13 @@ from pyholdem.api.constants import Constants
 from pyholdem.api.context import Context
 
 class TestContext(unittest.TestCase):
+    def test_max_rank(self):
+        ret = ctx.max_rank('8s', ['Kd', '5c', 'Th'])
+        self.assertEqual(ret, Constants.CardRank.KING)
+
+        ret = ctx.max_rank('Qc', ['9h', 'Qh', '4c'])
+        self.assertEqual(ret, Constants.CardRank.QUEEN)
+        
     def test_eval_community_rank(self):
         context = Mock()
         context.community = ['8s', '8d', '8c']

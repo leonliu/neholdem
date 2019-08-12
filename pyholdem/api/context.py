@@ -73,7 +73,7 @@ def compare_rank(mine, other):
 
     return ret
 
-def max_rank_ones(mine, others):
+def max_rank(mine, others):
     """get the one who has highest rank from mine card and given cards
 
     Arguments:
@@ -81,19 +81,11 @@ def max_rank_ones(mine, others):
         others {list} -- ['5d', 'Kh', '9c']
 
     Returns:
-        list -- a list of card which has highest rank
+        int -- the highest card rank
     """
-    cards = [mine] + others
-    ret = list()
-    highest = 0
-    for x in cards:
-        if x.rank > highest:
-            ret.clear()
-            ret.append(x)
-        elif x.rank == highest:
-            ret.append(x)
-    
-    return ret
+    cards = [Card(x) for x in [mine] + others]
+    highest = max([x.rank for x in cards])
+    return Constants.CardRank(highest)
 
 def evaluate_hole(hero):
     if len(hero['hole_card']) != 2:
