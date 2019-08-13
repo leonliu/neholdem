@@ -159,6 +159,26 @@ class Card:
         return result
 
     @classmethod
+    def cards_from_string(cls, cstr):
+        """Returns a list of Card instances according to the given string or
+        list of strings. The input should be either a string as "Ts,Ad,9c" or
+        a list of string as ["Ts", "Ad", "9c"]
+
+        Arguments:
+            cstr {str or list of str} -- card string representations
+        """
+        str_list = None
+        if isinstance(cstr, str):
+            str_list = cstr.replace(" ", "").split(',')
+        elif isinstance(cstr, list):
+            str_list = cstr
+        else:
+            raise ValueError(
+                'input should be either a string or list of string')
+
+        return [Card(x) for x in str_list]
+
+    @classmethod
     def get_cards_notation(cls, card1, card2):
         """Get notation of pocket cards, e.g. 'AQo', which can be used in range check.
 

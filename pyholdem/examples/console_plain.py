@@ -21,9 +21,10 @@ class ConsoleClient(Client):
         'h': '♥'
     }
 
-    def __init__(self):
-        super(ConsoleClient, self).__init__()
+    def __init__(self, name, cheat=False):
+        super(ConsoleClient, self).__init__(name)
         self.position = None
+        self._cheat = cheat
 
     def game_start(self, blind, player_data):
         os.system('cls' if os.name == 'nt' else 'clear')
@@ -77,7 +78,7 @@ class ConsoleClient(Client):
             comm = []
             for cstr in community:
                 comm.append(cstr[0] + self.suit_symbol[cstr[1]])
-            print(f"{', '.join(comm)}\n")   
+            print(f"{', '.join(comm)}\n")
         # self._wait_input()
 
     def player_taken_action(self, name, action):
@@ -115,14 +116,37 @@ class ConsoleClient(Client):
         for cstr in context.community:
             comm.append(cstr[0] + self.suit_symbol[cstr[1]])
         info.append(f"Pot: {context.pot} Community: [{', '.join(comm)}]")
-        for player in context.players:
-            if player['position'] != hero['position']:
-                info.append(f"Player[{player['position']}]: ${player['stack']}")
 
-        hole = []
-        for cstr in hero['hole_card']:
-            hole.append(cstr[0] + self.suit_symbol[cstr[1]])
-        info.append(f"Hero[{hero['position']}]: ${hero['stack']} [{', '.join(hole)}]")
+        # player info
+        format_info = "player {:6s} {:<6d} {:6s} "
+        for player in context.players:
+            hole_info = " "
+            if self._cheat or hero['position'] == player['position']:
+                hole = []
+                for cstr in player['hole_card']:
+                    hole.append(cstr[0] + self.suit_symbol[cstr[1]])
+                hole_info = ', '.join(hole)
+            player_info = format_info.format(
+                player['position'],
+                player['stack'],
+                hole_info
+            )
+            if hero['position'] == player['position']:
+                player_info += '(HERO)'
+            info.append(player_info)
+
+        # action history
+        format_info = "player {:6s} {:6s} {:>6d} "
+        action_history = context.get_current_history()
+        for action in action_history:
+            action_info = format_info.format(
+                action['player'],
+                action['name'],
+                action['amount']
+            )
+            if action['allin']:
+                action_info += '(ALLIN'
+            info.append(action_info)
 
         print("\n".join(info))
 
@@ -149,7 +173,7 @@ class ConsoleClient(Client):
             "enter action [" + ', '.join(abbrevs_n_names) + "]:\n>> ")
 
         if decision not in [x[0] for x in allowed_actions]:
-            input('invalid action name, try again ...')
+            print('invalid action name, try again ...')
             return self._wait_action(allowed_actions)
 
         return list(filter(lambda x: x[0] == decision, allowed_actions))
@@ -159,11 +183,11 @@ class ConsoleClient(Client):
         try:
             amount = int(post)
         except ValueError:
-            input("a number is expected, try again ...")
+            print("a number is expected, try again ...")
             return self._wait_amount(max_amount, min_amount)
 
         if amount < min_amount or amount > max_amount:
-            input('invalid amount, try again ...')
+            print('invalid amount, try again ...')
             return self._wait_amount(max_amount, min_amount)
 
         return amount

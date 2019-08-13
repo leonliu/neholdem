@@ -5,13 +5,17 @@ from pyholdem.api.context import Context
 
 class Client(ABC):
 
+    def __init__(self, name):
+        self.name = name
+
     def received_message(self, msg):
         if msg.code == Constants.MsgType.GAME_START:
             self.game_start(msg.data['blind'], msg.data['players'])
         elif msg.code == Constants.MsgType.GAME_CLOSE:
             self.game_close(msg.data['hands_played'], msg.data['players'])
         elif msg.code == Constants.MsgType.HAND_START:
-            self.hand_start(msg.data['table'], msg.data['hand'], msg.data['players'])
+            self.hand_start(msg.data['table'],
+                            msg.data['hand'], msg.data['players'])
         elif msg.code == Constants.MsgType.HAND_FINISH:
             self.hand_finish(msg.data['hand'], msg.data['winners'])
         elif msg.code == Constants.MsgType.ROUND_START:
@@ -33,7 +37,14 @@ class Client(ABC):
         elif msg.code == Constants.MsgType.PLAYER_OUT:
             self.player_out(msg.data['table_id'], msg.data['player'])
         elif msg.code == Constants.MsgType.ASK_ACTION:
-            ctx = Context(msg.data['context'])
+            ctx_data = msg.data['context']
+            for player in ctx_data['players']:
+                player['hole_card'] = [x['value'] for x in player['hole_card']]
+            ctx_data['community_cards'] = [x['value']
+                                           for x in ctx_data['community_cards']]
+
+            ctx = Context(ctx_data)
+
             hero = msg.data['hero']
             hero['hole_card'] = [x['value'] for x in hero['hole_card']]
             return self.ask_action(ctx, hero, msg.data['options'])

@@ -161,3 +161,7 @@
 The console client use curses library, for Windows, you have to install a support library:
 
     pip install windows-curses
+
+Database:
+
+User/Password: root/poker2019

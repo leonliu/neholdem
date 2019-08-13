@@ -144,8 +144,8 @@ class ConsoleClientTui(Client):
         'h': '♥'
     }
 
-    def __init__(self, stdscr, blind):
-        super(ConsoleClientTui, self).__init__()
+    def __init__(self, name, stdscr, blind):
+        super(ConsoleClientTui, self).__init__(name)
         self.position = None
         self.tui = TUI(stdscr, blind)
         self.players_info = []

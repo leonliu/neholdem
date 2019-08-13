@@ -1,4 +1,14 @@
 {
-    "deal_big_cards": true,
-    "use_tui": false
+    "num_hands": 100,
+    "blind": 5,
+    "stack": 1000,
+    "num_of_seats": 6,
+    "deal_big_cards": false,
+    "use_cards": {
+        "hole": [
+            {"btn": ["As", "Kd"]},
+            {"bb": ["Ts", "Th"]}
+        ],
+        "community": ["Qd", "9c", "4h", "7h", "Js"]
+    }
 }

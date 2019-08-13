@@ -7,7 +7,6 @@ from pyholdem.core.recorder import Recorder
 from pyholdem.core.pot import Pot
 from pyholdem.core.dealer import Dealer
 from pyholdem.api.constants import Constants
-from pyholdem.utils.config import Config
 
 
 class Table():
@@ -69,25 +68,25 @@ class Table():
         9: [e for e in Constants.Position if e != Constants.Position.UNKNOWN]
     }
 
-    def __init__(self, blind, dispatcher, num_of_seats=6):
+    def __init__(self, config, dispatcher):
         """Poker table. A table is used through the lifecycle of all games.
 
         Arguments:
-            blind {int} -- size of small blind
+            config {Config} -- configurations
 
         Keyword Arguments:
             num_of_seats {int} -- number of seats configured (default: {6})
         """
         self._table_id = uuid4().hex
-        self._blind = blind
-        self._seats = [Seat(i) for i in range(num_of_seats)]
+        self._blind = config.blind
+        self._seats = [Seat(i) for i in range(config.num_of_seats)]
         self._players = []
         self._iterator = None
         self._community_cards = []
         self._dispatcher = dispatcher
         self._recorder = Recorder()
-        self._dealer = Dealer(self, blind)
-        self._config = Config()
+        self._dealer = Dealer(self, config)
+        self._config = config
 
     @property
     def table_id(self):
@@ -120,10 +119,6 @@ class Table():
     @property
     def dealer(self):
         return self._dealer
-
-    @property
-    def config(self):
-        return self._config
 
     def get_player(self, uuid):
         for hero in self._players:

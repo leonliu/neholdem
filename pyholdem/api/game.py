@@ -1,39 +1,25 @@
 from pyholdem.core.game import Game
+from pyholdem.utils.config import Config
 
 
-def setup_config(max_hand, stack, blind_amount):
-    return TableConfig(max_hand, stack, blind_amount)
+def start(players):
+    if not isinstance(players, list):
+        raise ValueError('must have a list input')
+    if len(players) < 2:
+        raise ValueError('requires at least 2 players')
+    config = Config()
+    if config.num_of_seats < 2:
+        raise ValueError(
+            f'Config: invalid num_of_seats ({config.num_of_seats})')
+    if config.blind <= 0:
+        raise ValueError(f'Config: invalid blind ({config.blind})')
+    if config.stack <= 20 * config.blind:
+        raise ValueError(f'Config: invalid stack ({config.stack})')
+    if config.num_hands <= 0:
+        raise ValueError(f'Config: invalid num_hands ({config.num_hands})')
 
-
-def start(config):
-    config.validate()
     game = Game()
-    table = game.create_table(config.blind_amount)
-    for k, v in config.players.items():
-        game.register_player(table.table_id, k, v, config.stack)
-    game.start_table(table.table_id, config.max_hand)
-
-
-class TableConfig():
-
-    def __init__(self, max_hand, full_stack_buyin, blind_amount):
-        self.players = {}
-        self.blind_amount = blind_amount
-        self.max_hand = max_hand
-        self.stack = full_stack_buyin
-
-    def register_player(self, name, impl):
-        if self.players.get(name.strip()):
-            return False
-        self.players[name.strip()] = impl
-        return True
-
-    def validate(self):
-        if len(self.players) < 2:
-            raise Exception('Less than 2 players!')
-        if self.stack <= 0:
-            raise Exception(f'Invalid stack: {self.stack}')
-        if self.blind_amount <= 0:
-            raise Exception(f'Invalid blind size: {self.blind_amount}')
-        if self.max_hand <= 0:
-            raise Exception(f'Invalid hands number to play: {self.max_hand}')
+    table = game.create_table(config)
+    for p in players:
+        game.register_player(config, table.table_id, p.name, p)
+    game.start_table(table.table_id, config.num_hands)

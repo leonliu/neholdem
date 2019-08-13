@@ -11,8 +11,16 @@ from pyholdem.utils.message import Dispatcher
 
 class TestDealer(unittest.TestCase):
     def setUp(self):
+        config = Mock()
+        config.num_hands = 100
+        config.blind = 5
+        config.stack = 1000
+        config.num_of_seats = 6
+        config.deal_big_cards = False
+        config.deal_fixed_cards = None
+
         dispatcher = Mock(spec=Dispatcher)
-        self.table = Table(5, dispatcher, 4)
+        self.table = Table(config, dispatcher)
         self.btn = Player(200, 'btn')
         self.table.seat_player(self.btn, Mock())
         self.sb = Player(200, 'sb')

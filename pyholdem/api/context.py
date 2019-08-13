@@ -73,6 +73,7 @@ def compare_rank(mine, other):
 
     return ret
 
+
 def max_rank(mine, others):
     """get the one who has highest rank from mine card and given cards
 
@@ -86,6 +87,7 @@ def max_rank(mine, others):
     cards = [Card(x) for x in [mine] + others]
     highest = max([x.rank for x in cards])
     return Constants.CardRank(highest)
+
 
 def evaluate_hole(hero):
     if len(hero['hole_card']) != 2:
@@ -151,14 +153,14 @@ def evaluate_completed_hand(ctx, hero):
             ret = Constants.HandPattern.MISS
 
     if rank_level == Constants.RankOfHand.ONE_PAIR or tbd:
-        max_rank = max([x.rank for x in best_hand])
-        min_rank = min([x.rank for x in best_hand])
+        highest = max([x.rank for x in best_hand])
+        lowest = min([x.rank for x in best_hand])
         rank_counter = Counter([x.rank for x in best_hand])
 
         if c1_rank == c2_rank:
-            if c1_rank == max_rank:
+            if c1_rank == highest:
                 ret = Constants.HandPattern.SUPER_PAIR
-            elif c1_rank == min_rank:
+            elif c1_rank == lowest:
                 ret = Constants.HandPattern.LOW_PAIR
             else:
                 ret = Constants.HandPattern.MID_PAIR
@@ -170,9 +172,9 @@ def evaluate_completed_hand(ctx, hero):
                 pair_rank = c2_rank
             if pair_rank < 0:
                 ret = Constants.HandPattern.MISS
-            elif pair_rank == max_rank:
+            elif pair_rank == highest:
                 ret = Constants.HandPattern.HIGH_PAIR
-            elif pair_rank == min_rank:
+            elif pair_rank == lowest:
                 ret = Constants.HandPattern.LOW_PAIR
             else:
                 ret = Constants.HandPattern.MID_PAIR
@@ -335,9 +337,9 @@ def evaluate_community_ranks(ctx, street=None):
         for i, _ in enumerate(diffs, 1):
             if diffs[i-1:i+1] in draw_pattern:
                 if ret in [
-                        Constants.CommunityRankPattern.PAIR,
-                        Constants.CommunityRankPattern.TWO_PAIR
-                    ]:
+                    Constants.CommunityRankPattern.PAIR,
+                    Constants.CommunityRankPattern.TWO_PAIR
+                ]:
                     ret = Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR
                 else:
                     ret = Constants.CommunityRankPattern.DRAW_STRAIGHT
@@ -410,12 +412,32 @@ class Context():
         #     'raise_amount': 0,
         #     'pot': 80,
         #     'players': [
-        #         {'position': 'BTN', 'paid_amount': 0, 'stack': 200},
-        #         {'position': 'SB', 'paid_amount': 20, 'stack': 180},
-        #         {'position': 'BB', 'paid_amount': 20, 'stack': 180},
-        #         {'position': 'UTG', 'paid_amount': 20, 'stack': 180}
+        #         {
+        #           'position': 'BTN',
+        #           'paid_amount': 0,
+        #           'stack': 200,
+        #           'hole_card': ['8s', '9c']
+        #         },
+        #         {
+        #           'position': 'SB',
+        #           'paid_amount': 20,
+        #           'stack': 180,
+        #           'hole_card': ['Jh', 'Jd']
+        #         },
+        #         {
+        #           'position': 'BB',
+        #           'paid_amount': 20,
+        #           'stack': 180,
+        #           'hole_card': ['2h', '5s']
+        #         },
+        #         {
+        #           'position': 'UTG',
+        #           'paid_amount': 20,
+        #           'stack': 180,
+        #           'hole_card': ['Ts', 'Qh']
+        #         }
         #     ],
-        #     'community_cards': [{'value': '5d'}, {'value': 'Tc'}, {'value': 'Kh'}],
+        #     'community_cards': ['5d', 'Tc', 'Kh'],
         #     'action_history': {
         #         'PREFLOP': [
         #             {'allin': False, 'player': 'SB', 'name': 'BLIND', 'amount': 10},
@@ -431,7 +453,7 @@ class Context():
         #     }
         # }
 
-        self.community = [x['value'] for x in ctx_data['community_cards']]
+        self.community = ctx_data['community_cards']
         self.blind = ctx_data['blind']
         self.street = ctx_data['street']
         self.whos_turn = ctx_data['whos_turn']
@@ -500,6 +522,11 @@ class Context():
                 ret = summary
                 break
         return ret
+
+    def get_current_history(self):
+        """Get current round history
+        """
+        return self.action_history[self.street]
 
     def get_cur_facing_bet(self, hero):
         if hero['position'] != self.whos_turn:

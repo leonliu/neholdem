@@ -6,11 +6,11 @@ from pyholdem.utils.message import Message
 
 class Dealer(object):
 
-    def __init__(self, table, blind):
+    def __init__(self, table, config):
         self._table = table
         self._round = None
-        self._blind = blind
-        self._deck = Deck()
+        self._blind = config.blind
+        self._deck = Deck(config)
 
     @property
     def round(self):
@@ -77,11 +77,13 @@ class Dealer(object):
         options = bet_round.options_for_player(player)
 
         while player and options:
-            resp = self._send_action_request(self._table, bet_round.street, player, options)
+            resp = self._send_action_request(
+                self._table, bet_round.street, player, options)
             if not resp:
                 continue
 
-            action = self._apply_action_declare(bet_round, player, resp, options)
+            action = self._apply_action_declare(
+                bet_round, player, resp, options)
             if not action:
                 continue
 
@@ -116,24 +118,13 @@ class Dealer(object):
 
     def _deal_hole_card(self, players):
         for p in players:
-            cards = []
-            if self._table.config.deal_big_cards:
-                cards = self._deck.draw_big_hole()
-            else:
-                cards = self._deck.draw(2)
+            cards = self._deck.draw(player=p)
             p.add_hole_card(cards)
             self._send_hole_card_dealed(p, cards)
 
-    def _deal_community_card(self, street):
-        num_of_cards = 0
-        if street == Constants.Street.FLOP:
-            num_of_cards = 3
-        elif street in (Constants.Street.TURN, Constants.Street.RIVER):
-            num_of_cards = 1
-
-        if num_of_cards > 0:
-            cards = self._deck.draw(num_of_cards)
-            self._table.add_community_card(cards)
+    def _deal_community_card(self, which_street):
+        cards = self._deck.draw(street=which_street)
+        self._table.add_community_card(cards)
 
         return self._table.community_cards
 

@@ -157,7 +157,7 @@ class Message(object):
         schema_me = schemas.SchemaPlayer(
             only=('stack', 'position', 'paid_amount', 'hole_card', 'las_action'))
         schema_others = schemas.SchemaPlayer(
-            many=True, only=('stack', 'position', 'paid_amount'))
+            many=True, only=('stack', 'position', 'paid_amount', 'hole_card'))
 
         data = {
             'context': {

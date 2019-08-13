@@ -12,15 +12,12 @@ class Game():
     def dispatcher(self):
         return self._dispatcher
 
-    def create_table(self, blind_amount):
-        if blind_amount <= 0:
-            raise ValueError(f'Invalid blind amount!')
-
-        table = Table(blind_amount, self._dispatcher)
+    def create_table(self, config):
+        table = Table(config, self._dispatcher)
         self.tables[table.table_id] = table
         return table
 
-    def register_player(self, utid, name, impl, stack):
+    def register_player(self, config, utid, name, impl):
         table = self.tables.get(utid)
         if not table:
             raise ValueError(f'No table with id: {utid}')
@@ -28,10 +25,8 @@ class Game():
             raise ValueError('Player name must be provided!')
         if not impl:
             raise ValueError('No player algorithm given!')
-        if stack <= table.blind * 2:
-            raise ValueError(f'Stack is too small: {stack}')
 
-        return table.seat_player(Player(stack, name=name), impl)
+        return table.seat_player(Player(config.stack, name=name), impl)
 
     def start_table(self, utid, max_hands):
         if max_hands <= 0:
