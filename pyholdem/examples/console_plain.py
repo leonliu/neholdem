@@ -111,11 +111,12 @@ class ConsoleClient(Client):
         # self._wait_input()
 
     def ask_action(self, context, hero, options):
-        info = []
+        info = ['='*40]
         comm = []
         for cstr in context.community:
             comm.append(cstr[0] + self.suit_symbol[cstr[1]])
         info.append(f"Pot: {context.pot} Community: [{', '.join(comm)}]")
+        info.append('-'*40)
 
         # player info
         format_info = "player {:6s} {:<6d} {:6s} "
@@ -135,6 +136,8 @@ class ConsoleClient(Client):
                 player_info += '(HERO)'
             info.append(player_info)
 
+        info.append('-'*40)
+
         # action history
         format_info = "player {:6s} {:6s} {:>6d} "
         action_history = context.get_current_history()
@@ -148,6 +151,7 @@ class ConsoleClient(Client):
                 action_info += '(ALLIN'
             info.append(action_info)
 
+        info.append('-'*40)
         print("\n".join(info))
 
         allowed_actions = []

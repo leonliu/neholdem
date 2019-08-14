@@ -1,5 +1,6 @@
 from functools import reduce
 from collections import defaultdict
+import pandas as pd
 from pyholdem.api.constants import Constants
 from pyholdem.utils.schemas import SchemaRecorder
 
@@ -9,6 +10,10 @@ class Recorder():
     def __init__(self):
         """A recorder records betting history for rounds of a hand. 
         """
+        col_names = ['table', 'hand', 'street', 'community',
+                     'pot', 'player', 'position', 'stack',
+                     'paid', 'hole', 'action', 'amount']
+        self._hdf = pd.DataFrame(columns=col_names)
         self._hand_history = defaultdict(list)
 
     @property
@@ -48,7 +53,8 @@ class Recorder():
 
         history = {}
         for street in self._hand_history:
-            actions = list(filter(lambda x: x.player.uuid == player_id, self._hand_history[street]))
+            actions = list(filter(lambda x: x.player.uuid ==
+                                  player_id, self._hand_history[street]))
             records = [(x.name(), x.amount) for x in actions]
             history[street] = records
 

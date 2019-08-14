@@ -54,37 +54,16 @@ def prepare_action(action, amount=0):
     return {"action": action, "amount": amount}
 
 
-def compare_rank(mine, other):
-    """check if the card rank is greater than other.
-    Arguments:
-        mine {str} -- e.g. 'As'
-        other {str} -- e.g. 'Kd'
-
-    ret:
-        1, if greater; 0, if equal; -1, if less
-    """
-    card1 = Card(mine)
-    card2 = Card(other)
-    ret = 0
-    if card1.rank > card2.rank:
-        ret = 1
-    elif card1.rank < card2.rank:
-        ret = -1
-
-    return ret
-
-
-def max_rank(mine, others):
+def max_rank(group):
     """get the one who has highest rank from mine card and given cards
 
     Arguments:
-        mine {str} -- e.g. 'As'
-        others {list} -- ['5d', 'Kh', '9c']
+        group {list} --  a list of cards, ['5d', 'Kh', '9c']
 
     Returns:
         int -- the highest card rank
     """
-    cards = [Card(x) for x in [mine] + others]
+    cards = [Card(x) for x in group]
     highest = max([x.rank for x in cards])
     return Constants.CardRank(highest)
 
