@@ -6,10 +6,10 @@ from pyholdem.api.context import Context
 
 class TestContext(unittest.TestCase):
     def test_max_rank(self):
-        ret = ctx.max_rank('8s', ['Kd', '5c', 'Th'])
+        ret = ctx.max_rank(['8s', 'Kd', '5c', 'Th'])
         self.assertEqual(ret, Constants.CardRank.KING)
 
-        ret = ctx.max_rank('Qc', ['9h', 'Qh', '4c'])
+        ret = ctx.max_rank(['Qc', '9h', 'Qh', '4c'])
         self.assertEqual(ret, Constants.CardRank.QUEEN)
         
     def test_eval_community_rank(self):
@@ -24,7 +24,7 @@ class TestContext(unittest.TestCase):
 
         context.community = ['8s', '8d', 'Jc', 'Jh']
         ret = ctx.evaluate_community_ranks(context)
-        self.assertEqual(ret, Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR)
+        self.assertEqual(ret, Constants.CommunityRankPattern.OUTSIDE_STRAIGHT_N_PAIR)
 
         context.community = ['8s', '8d', '2c']
         ret = ctx.evaluate_community_ranks(context)
@@ -32,23 +32,23 @@ class TestContext(unittest.TestCase):
 
         context.community = ['8s', '8d', 'Tc']
         ret = ctx.evaluate_community_ranks(context)
-        self.assertEqual(ret, Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR)
+        self.assertEqual(ret, Constants.CommunityRankPattern.OUTSIDE_STRAIGHT_N_PAIR)
 
         context.community = ['8s', '8d', '9c']
         ret = ctx.evaluate_community_ranks(context)
-        self.assertEqual(ret, Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR)
+        self.assertEqual(ret, Constants.CommunityRankPattern.OUTSIDE_STRAIGHT_N_PAIR)
 
-        context.community = ['4s', '4d', '7c']
+        context.community = ['4s', '4d', '8c']
         ret = ctx.evaluate_community_ranks(context)
-        self.assertEqual(ret, Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR)
+        self.assertEqual(ret, Constants.CommunityRankPattern.INSIDE_STRAIGHT_N_PAIR)
 
-        context.community = ['6s', '8d', 'Jc']
+        context.community = ['As', '2d', 'Qc']
         ret = ctx.evaluate_community_ranks(context)
-        self.assertEqual(ret, Constants.CommunityRankPattern.DRAW_STRAIGHT)
+        self.assertEqual(ret, Constants.CommunityRankPattern.INSIDE_STRAIGHT_DRAW)
 
         context.community = ['6s', '7d', 'Jc']
         ret = ctx.evaluate_community_ranks(context)
-        self.assertEqual(ret, Constants.CommunityRankPattern.DRAW_STRAIGHT)
+        self.assertEqual(ret, Constants.CommunityRankPattern.OUTSIDE_STRAIGHT_DRAW)
 
         context.community = ['As', '2d', '3c']
         ret = ctx.evaluate_community_ranks(context)
@@ -68,7 +68,7 @@ class TestContext(unittest.TestCase):
 
         context.community = ['2s', '3d', '7c', 'Qh', 'Kd']
         ret = ctx.evaluate_community_ranks(context)
-        self.assertEqual(ret, Constants.CommunityRankPattern.NOT_STRAIGHT)
+        self.assertEqual(ret, Constants.CommunityRankPattern.HIGH_CARD)
 
         context.community = ['2s', '3d', '4c', '5h', '6d']
         ret = ctx.evaluate_community_ranks(context)

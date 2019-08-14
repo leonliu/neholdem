@@ -284,20 +284,25 @@ def evaluate_community_ranks(ctx, street=None):
     ranks = sorted([x.rank for x in card_list])
     count = Counter(ranks).most_common()
 
+    has_ace = False
     if ranks[-1] == 12:  # we have Ace
         ranks.insert(0, -1)
+        has_ace = True
 
     diffs = [x - ranks[i-1] for i, x in enumerate(ranks)][1:]
-    ret = Constants.CommunityRankPattern.NOT_STRAIGHT
+    ret = Constants.CommunityRankPattern.HIGH_CARD
 
+    has_pair = False
     if count[0][1] == 4:
         ret = Constants.CommunityRankPattern.FOUR
     elif count[0][1] == 3:
         ret = Constants.CommunityRankPattern.TRIPLE
     elif count[0][1] == count[1][1] == 2:
         ret = Constants.CommunityRankPattern.TWO_PAIR
+        has_pair = True
     elif count[0][1] == 2:
         ret = Constants.CommunityRankPattern.PAIR
+        has_pair = True
     else:
         straight_pattern = [
             [1, 1], [2, 1], [1, 2], [2, 2], [3, 1], [1, 3]
@@ -308,21 +313,24 @@ def evaluate_community_ranks(ctx, street=None):
                 ret = Constants.CommunityRankPattern.STRAIGHT
                 break
 
-    draw_pattern = [
-        [0, 1], [1, 0], [0, 2], [2, 0], [0, 3], [
-            3, 0], [2, 3], [3, 2], [4, 1], [1, 4]
-    ]
-    if len(ranks) <= 4:  # can draw
-        for i, _ in enumerate(diffs, 1):
-            if diffs[i-1:i+1] in draw_pattern:
-                if ret in [
-                    Constants.CommunityRankPattern.PAIR,
-                    Constants.CommunityRankPattern.TWO_PAIR
-                ]:
-                    ret = Constants.CommunityRankPattern.DRAW_STRAIGHT_N_PAIR
-                else:
-                    ret = Constants.CommunityRankPattern.DRAW_STRAIGHT
-                break
+    if len(ranks) > 4 or (not has_pair and ret != Constants.CommunityRankPattern.HIGH_CARD):  # can not draw
+        return ret
+
+    for i, dif in enumerate(diffs):
+        if dif != 0 and dif <= 3:
+            if has_ace and i in (0, len(diffs) - 1):
+                ret = Constants.CommunityRankPattern.INSIDE_STRAIGHT_DRAW
+            else:
+                ret = Constants.CommunityRankPattern.OUTSIDE_STRAIGHT_DRAW
+            break
+        elif dif == 4:
+            ret = Constants.CommunityRankPattern.INSIDE_STRAIGHT_DRAW
+
+    if has_pair:
+        if ret == Constants.CommunityRankPattern.INSIDE_STRAIGHT_DRAW:
+            ret = Constants.CommunityRankPattern.INSIDE_STRAIGHT_N_PAIR
+        elif ret == Constants.CommunityRankPattern.OUTSIDE_STRAIGHT_DRAW:
+            ret = Constants.CommunityRankPattern.OUTSIDE_STRAIGHT_N_PAIR
 
     return ret
 
