@@ -513,7 +513,7 @@ class Context():
     def get_current_history(self):
         """Get current round history
         """
-        return self.action_history[self.street]
+        return self.action_history.get(self.street, list())
 
     def get_cur_facing_bet(self, hero):
         if hero['position'] != self.whos_turn:
