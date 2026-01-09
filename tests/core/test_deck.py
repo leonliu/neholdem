@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock
-from pyholdem.core.deck import Deck
-from pyholdem.utils.config import Config
-from pyholdem.api.constants import Constants
+from neholdem.core.deck import Deck
+from neholdem.utils.config import Config
+from neholdem.api.constants import Constants
 
 
 class TestDeck(unittest.TestCase):

@@ -1,5 +1,5 @@
 import unittest
-from pyholdem.utils.analysor import Analysor
+from neholdem.utils.analysor import Analysor
 
 
 class TestAnalysor(unittest.TestCase):

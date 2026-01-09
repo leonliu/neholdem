@@ -1,167 +1,340 @@
-# pyholdem: an framework for Texas Holdem game simulation.
+# neholdem
 
-## implement your first simple bot
+**Texas Hold'em Poker Simulation Framework - Nash Equilibrium Edition**
 
-1. 实现自己的机器人
+neholdem is a comprehensive Python framework for Texas Hold'em poker simulation, bot development, and hand analysis.
 
-继承pyholdem.api.client下的Client类，以下方法必需实现：
+## Features
 
-    ```python
-    # 该方法是要求动作声明的回调，在这个方法内实现所有下注动作
-    def ask_action(self, context, options):
-    ```
+- **Complete Game Engine**: Full implementation of Texas Hold'em rules including preflop, flop, turn, and river betting rounds
+- **Bot Development Framework**: Easy-to-use abstract base class for implementing custom poker bots
+- **Event-Driven Architecture**: Message-based pub/sub system for game events
+- **Hand Analysis Tools**: Monte Carlo simulation, equity calculation, and hand strength evaluation
+- **Preflop Ranges**: Configurable preflop action ranges based on position
+- **Fast Hand Evaluation**: Efficient 32-bit card representation using Cactus Kev's algorithm
+- **Multiple Client Types**: Console, TUI, and programmatic bot interfaces
+- **Extensible Design**: Clean separation between API, core engine, and utilities
 
-以下方法可选实现：
+## Installation
 
-    ```python
-    # 游戏开始的回调
+### Prerequisites
+
+- Python 3.8 or higher
+- [uv](https://github.com/astral-sh/uv) (recommended) or pip
+
+### Install with uv (Recommended)
+
+```bash
+# Install the package in development mode
+uv pip install -e .
+
+# Or install with dev dependencies
+uv pip install -e ".[dev]"
+```
+
+### Install with pip
+
+```bash
+pip install -e .
+```
+
+### Windows Users
+
+For console/TUI clients on Windows, install curses support:
+
+```bash
+pip install windows-curses
+```
+
+## Quick Start
+
+### Run a Demo Game
+
+```bash
+# Using Python module
+python -m neholdem
+
+# Or using the CLI command (after installation)
+neholdem
+
+# Or run the main script directly
+python main.py
+```
+
+### Implement Your First Bot
+
+Create a simple bot that always calls:
+
+```python
+from neholdem import Client
+
+class MyBot(Client):
+    def ask_action(self, context, hero, options):
+        # Always call (or check if available)
+        for option in options:
+            if option['name'] in ['CALL', 'CHECK']:
+                return option
+        # If can't call/check, fold
+        return {'name': 'FOLD', 'amount': 0}
+
+# Run the game
+from neholdem import start
+from neholdem.examples.call_station import CallStation
+
+my_bot = MyBot('my_bot')
+opponent = CallStation('opponent')
+start([my_bot, opponent])
+```
+
+## Documentation
+
+### Bot Implementation
+
+To create a poker bot, inherit from `neholdem.Client` and implement the following methods:
+
+#### Required Methods
+
+```python
+from neholdem import Client
+
+class MyBot(Client):
+    def ask_action(self, context, hero, options):
+        """
+        Called when it's your turn to act.
+
+        Args:
+            context: Context object with game state info
+            hero: Dict with your player info (stack, position, hole_card, etc.)
+            options: List of available actions with amounts
+
+        Returns:
+            Dict with 'name' (FOLD/CALL/CHECK/RAISE) and 'amount'
+        """
+        # Your decision logic here
+        return {'name': 'CALL', 'amount': 20}
+```
+
+#### Optional Callback Methods
+
+```python
     def game_start(self, blind, player_data):
-    
-    # 游戏结束的回调
+        """Called when the game starts."""
+
     def game_close(self, hands_played, players):
-    
-    # 每局牌开始的回调，建议记录hand number
+        """Called when the game ends."""
+
     def hand_start(self, table, hand, players):
-    
-    # 每轮下注开始的回调，建议记录当前是那条街，公牌是多少
+        """Called at the start of each hand."""
+
+    def hand_finish(self, hand, winners):
+        """Called when a hand finishes."""
+
     def round_start(self, street, community):
-    
-    # 其他用户有下注动作时的回调
+        """Called at the start of each betting round."""
+
     def player_taken_action(self, name, action):
-    
-    # 最后亮牌时的回调
+        """Called when another player takes an action."""
+
     def show_down(self, player, hole, board, hand):
-    
-    # 当前用户加入牌桌的回调，强烈建议记录牌桌ID和用户ID
-    def player_registered(self, table, uuid, info):
-     
-    # 当前用户发手牌的回调，建议记录手牌信息
-    def hole_cards_dealed(self, uuid, cards):
-    
-    # 用户因筹码量不足被踢出牌桌的回调
-    def player_out(self, table, uuid, info):
-    ```
-2. 配置机器人
+        """Called at showdown."""
 
-实现了自己的bot后，通过pyholdem.api.game的TableConfig配置一个牌桌，比如配置一个10/20盲注，100BB买入，
-玩100手的牌桌。创建一个python文件，例如main.py
+    def player_registered(self, table, player):
+        """Called when you join a table."""
 
+    def hole_cards_dealed(self, player, cards):
+        """Called when you receive hole cards."""
 
-    ```python
-    form pyholdem.api.game import *
+    def player_out(self, table, player):
+        """Called when a player is eliminated."""
+```
 
-    # 创建一个牌局配置，100手，10/20大小盲，100个BB买入（即2000筹码）
-    config = TableConfig(100, 2000, 10)
-    
-    # 注册机器人，加入自定义实现的机器人为SharkBot，另外有两个FishBot和ConsolePlayer
-    config.register_player('shark', SharkBot())
-    config.register_player('fish', FishBot())
-    config.register_player('console', ConsolePlayer())
+### Context API
 
-    # 开始游戏
-    start(config)
-    ```
+The `Context` object provides methods to query game state:
 
-3. 运行机器人
+```python
+# Game state
+context.is_headsup()              # Check if 2 players remain
+context.get_current_street()      # Get current street (PREFLOP, FLOP, TURN, RIVER)
+context.get_community_cards()     # Get community cards
+context.get_total_pot()          # Get current pot size
 
-完成配置后，打开terminal，运行'python3 your_file.py'
+# Player info (by uuid)
+context.get_player_stack(uuid)   # Get player's stack
+context.get_player_pots(uuid)    # Get player's bet amount
+context.get_player_position(uuid) # Get player position (BTN, SB, BB, UTG, etc.)
+```
 
-## advanced usage
+### Hand Analysis
 
-1. 获取用户和牌桌信息
+Use the `Analysor` class for hand analysis:
 
-通过Client基类的table成员来获取用户和桌面信息，目前提供的方法有：
+```python
+from neholdem.utils.analysor import Analysor
+from neholdem.core.card import Card
 
-    ```python
-    # 判断是否是二人对战
-    def is_headsup(self):
+# Create cards from notation
+hole_cards = [Card.from_str('As'), Card.from_str('Kh')]
+community = [Card.from_str('Ah'), Card.from_str('Kd'), Card.from_str('7s')]
 
-    # 获取某个用户的筹码量
-    def get_player_stack(self, uuid):
-        
-    # 获取某个用户在当前这手牌的下注量
-    def get_player_pots(self, uuid):
+# Calculate preflop equity (lookup table)
+equity = Analysor.get_preflop_equity(hole_cards)
 
-    # 获取某个用户的位置信息
-    def get_player_position(self, uuid):
+# Calculate hand strength (1-7462, lower is better)
+rank = Analysor.calc_hand_rank(hole_cards, community)
 
-    # 获取某个用户在当前这手牌的动作历史信息
-    def get_player_history(self, uuid):
-    
-    # 获取底池信息
-    def get_total_pot(self):
-    
-    # 获取当前下注轮信息
-    def get_current_street(self):
-    
-    # 获取公牌信息
-    def get_community_cards(self):
-    ```
-2. 配置翻前动作范围
+# Calculate win probability via Monte Carlo
+win_rate = Analysor.calc_prwin(hole_cards, community, opp_amount=2, max_iter=10000)
 
-编辑data目录下的“preflop.xlsx”文件，去掉不在考虑范围内的手牌，配置好范围内手牌的动作频率，程序框架将会自动读取范围信息，
-根据频率配置随机给出动作建议。使用pyholdem.api.range下的Range，方法如下：
+# Heads-up win probability by enumeration
+vs_win_rate = Analysor.calc_versus_prwin(hole_cards, community)
 
-    ```python
-    # 根据翻前动作范围配置，给出动作建议
-    def action_for_hand(self, pocket_notation):
-    ```
+# Hand potential analysis
+potential = Analysor.calc_hand_potential(hole_cards, community)
 
-3. 手牌分析
+# Hand type classification
+hand_class = Analysor.get_rank_class(rank)  # Returns: THREE_OF_A_KIND, STRAIGHT, etc.
 
-在pyholdem.api.hand下，提供了一组工具方法帮助分析手牌。
+# Drawing hand detection
+Analysor.is_flush_draw(hole_cards, community)
+Analysor.is_open_straight_draw(hole_cards, community)
+Analysor.is_inside_straight_draw(hole_cards, community)
+Analysor.has_overcards(hole_cards, community)
+Analysor.has_hidden_set(hole_cards, community)
+```
 
-    ```python
-    # 计算手牌的翻前equity，采用查表的方法
-    @classmethod
-    def get_preflop_equity(cls, hand):
+### Preflop Ranges
 
-    # 计算手牌的强度，即当前手牌和公牌能成的最强的牌，1-7462，数值越大，强度越低
-    @classmethod
-    def calc_hand_rank(cls, hole, community):
+Configure preflop action ranges by editing `data/preflop.xlsx`:
 
-    # 计算手牌胜率，采用Monte Carlo算法模拟对手手牌和公牌可能性，可指定对手数量和迭代次数
-    @classmethod
-    def calc_prwin(cls, hole, community, opp_amount=2, max_iter=10000):
-    
-    # 计算二人对战当前手牌胜率，采用遍历对手手牌的方法
-    @classmethod
-    def calc_versus_prwin(cls, hole, community):
+```python
+from neholdem.api.range import Range
 
-    # 评估手牌潜力，即再发一张公牌的情况下，手牌发展更强或变弱的可能性 
-    @classmethod
-    def calc_hand_potential(cls, hole, community):
-    
-    # 根据手牌强度值，返回手牌类型，即三条、同花顺等
-    @classmethod
-    def get_rank_class(cls, rank):
+# Get action suggestion based on preflop range
+action = Range.action_for_hand('AKs')  # Returns: RAISE, CALL, or FOLD
+```
 
-    # 判断手牌是否是两高张，即两张手牌都比公牌大 
-    @classmethod
-    def has_overcards(cls, hole, community):
-    
-    # 判断手牌是否击中暗三条
-    @classmethod
-    def has_hidden_set(cls, hole, community):
-    
-    # 判断手牌是否是卡顺，即outs为4
-    @classmethod
-    def is_inside_straight_draw(cls, hole, community):
-    
-    # 判断手牌是否是抽两头顺，即outs为8
-    @classmethod
-    def is_open_straight_draw(cls, hole, community):
-    
-    # 判断手牌是否是抽花，即outs为9
-    @classmethod
-    def is_flush_draw(cls, hole, community):
-    ```
-## environment setup
+### Card Representation
 
-The console client use curses library, for Windows, you have to install a support library:
+Cards are represented as 32-bit integers for efficient operations:
 
-    pip install windows-curses
+```python
+from neholdem.core.card import Card
 
-Database:
+# Parse card notation
+card = Card.from_str('As')  # Ace of spades
 
-User/Password: root/poker2019
+# Get card properties
+card.to_char()     # Returns: 'As'
+card.to_int()      # Returns integer representation
+```
+
+## Examples
+
+The `neholdem.examples` module includes example implementations:
+
+- **CallStation**: Always calls/checks (passive player)
+- **ConsoleClient**: Interactive human player with console output
+- **ConsoleClientTui**: Interactive human player with TUI interface
+
+```python
+from neholdem import start
+from neholdem.examples.call_station import CallStation
+from neholdem.examples.console_client import ConsoleClient
+
+hero = ConsoleClient('hero', cheat=True)
+bot1 = CallStation('bot1')
+bot2 = CallStation('bot2')
+start([hero, bot1, bot2])
+```
+
+## Testing
+
+Run the test suite:
+
+```bash
+# Run all tests
+uv run python -m unittest discover -s tests
+
+# Run specific test file
+uv run python -m unittest tests.core.test_table
+
+# Run with verbose output
+uv run python -m unittest discover -s tests -v
+```
+
+## Project Structure
+
+```
+neholdem/
+├── neholdem/              # Main package
+│   ├── api/              # Public API (Client, Context, Game)
+│   ├── core/             # Core game engine (Table, Dealer, Round)
+│   ├── utils/            # Utilities (Evaluator, Analysor, Monte Carlo)
+│   ├── examples/         # Example implementations
+│   └── data/             # Configuration and lookup tables
+├── tests/                # Test suite
+├── main.py              # Entry point
+├── pyproject.toml       # Project configuration
+└── README.md            # This file
+```
+
+## Configuration
+
+Edit `data/config.json` to configure game settings:
+
+```json
+{
+  "blind": 5,
+  "stack": 2000,
+  "number_of_hands": 100,
+  "fixed_cards": false
+}
+```
+
+## License
+
+This project is licensed under the MIT License:
+
+```
+MIT License
+
+Copyright (c) 2025 neholdem contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit a Pull Request.
+
+## Acknowledgments
+
+- Original framework: pyholdem
+- Hand evaluation algorithm: [Cactus Kev's Poker Hand Evaluator](http://www.suffecool.net/poker/evaluator.html)
+- Card representation and lookup tables inspired by various poker evaluation libraries
+
+## Version History
+
+- **0.1.0** - Initial release as neholdem (Nash Equilibrium edition)
+- Forked from pyholdem with structural improvements and modern packaging
+
+## Support
+
+For issues, questions, or suggestions, please open an issue on the GitHub repository.

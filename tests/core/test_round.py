@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import Mock
-from pyholdem.core.round import Round
-from pyholdem.core.action import Action
-from pyholdem.api.constants import Constants
-from pyholdem.core.player import Player
+from neholdem.core.round import Round
+from neholdem.core.action import Action
+from neholdem.api.constants import Constants
+from neholdem.core.player import Player
 
 
 class TestRound(unittest.TestCase):

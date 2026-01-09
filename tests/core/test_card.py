@@ -1,5 +1,5 @@
 import unittest
-from pyholdem.core.card import Card
+from neholdem.core.card import Card
 
 class TestCard(unittest.TestCase):
 

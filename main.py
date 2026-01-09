@@ -1,8 +1,8 @@
 from curses import wrapper
-from pyholdem.examples.console_client import ConsoleClientTui
-from pyholdem.examples.console_plain import ConsoleClient
-from pyholdem.examples.call_station import CallStation
-import pyholdem.api.game as game
+from neholdem.examples.console_client import ConsoleClientTui
+from neholdem.examples.console_plain import ConsoleClient
+from neholdem.examples.call_station import CallStation
+import neholdem.api.game as game
 
 def start_game(stdscr=None, use_tui=False):
     hero = None

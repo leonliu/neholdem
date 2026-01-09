@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import Mock
-from pyholdem.core.pot import Pot
-from pyholdem.core.card import Card
+from neholdem.core.pot import Pot
+from neholdem.core.card import Card
 
 
 class TestPot(unittest.TestCase):

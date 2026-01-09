@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock
-import pyholdem.api.context as ctx
-from pyholdem.api.constants import Constants
-from pyholdem.api.context import Context
+import neholdem.api.context as ctx
+from neholdem.api.constants import Constants
+from neholdem.api.context import Context
 
 class TestContext(unittest.TestCase):
     def test_max_rank(self):

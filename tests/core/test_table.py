@@ -1,9 +1,9 @@
 import unittest
 from unittest.mock import create_autospec
 from unittest.mock import Mock
-from pyholdem.core.table import Table
-from pyholdem.api.constants import Constants
-from pyholdem.core.player import Player
+from neholdem.core.table import Table
+from neholdem.api.constants import Constants
+from neholdem.core.player import Player
 
 
 class TestTable(unittest.TestCase):

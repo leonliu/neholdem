@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock
-from pyholdem.core.recorder import Recorder
-from pyholdem.api.constants import Constants
-from pyholdem.core.player import Player
+from neholdem.core.recorder import Recorder
+from neholdem.api.constants import Constants
+from neholdem.core.player import Player
 
 
 class TestRecorder(unittest.TestCase):

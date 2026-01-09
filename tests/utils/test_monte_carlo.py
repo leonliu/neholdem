@@ -1,5 +1,5 @@
 import unittest
-from pyholdem.utils.monte_carlo import Simulation
+from neholdem.utils.monte_carlo import Simulation
 
 
 class TestSimulation(unittest.TestCase):

@@ -1,12 +1,12 @@
 import unittest
 from unittest.mock import Mock
-from pyholdem.core.dealer import Dealer
-from pyholdem.core.player import Player
-from pyholdem.core.table import Table
-from pyholdem.core.action import Action
-from pyholdem.api.constants import Constants
-from pyholdem.core.card import Card
-from pyholdem.utils.message import Dispatcher
+from neholdem.core.dealer import Dealer
+from neholdem.core.player import Player
+from neholdem.core.table import Table
+from neholdem.core.action import Action
+from neholdem.api.constants import Constants
+from neholdem.core.card import Card
+from neholdem.utils.message import Dispatcher
 
 
 class TestDealer(unittest.TestCase):

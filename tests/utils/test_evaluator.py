@@ -1,7 +1,7 @@
 import unittest
-from pyholdem.utils.evaluator import Evaluator
-from pyholdem.core.card import Card
-from pyholdem.api.constants import Constants
+from neholdem.utils.evaluator import Evaluator
+from neholdem.core.card import Card
+from neholdem.api.constants import Constants
 
 
 class TestEvaluator(unittest.TestCase):

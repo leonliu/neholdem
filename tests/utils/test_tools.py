@@ -1,5 +1,5 @@
 import unittest
-import pyholdem.utils.tools as tool
+import neholdem.utils.tools as tool
 
 class TestTools(unittest.TestCase):
 

@@ -1,13 +1,13 @@
 import unittest
 from unittest.mock import patch, Mock
-from pyholdem.examples.console_client import ConsoleClientTui
-from pyholdem.core.dealer import Dealer
-from pyholdem.core.table import Table
-from pyholdem.core.player import Player
-from pyholdem.core.card import Card
-from pyholdem.utils.message import Dispatcher
-from pyholdem.api.constants import Constants
-from pyholdem.core.action import Action
+from neholdem.examples.console_client import ConsoleClientTui
+from neholdem.core.dealer import Dealer
+from neholdem.core.table import Table
+from neholdem.core.player import Player
+from neholdem.core.card import Card
+from neholdem.utils.message import Dispatcher
+from neholdem.api.constants import Constants
+from neholdem.core.action import Action
 
 
 class TestConsoleClient(unittest.TestCase):

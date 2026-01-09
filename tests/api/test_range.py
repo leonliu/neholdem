@@ -1,8 +1,8 @@
 import unittest
 from unittest.mock import Mock
-from pyholdem.api.range import Range
-from pyholdem.api.constants import Constants
-from pyholdem.core.card import Card
+from neholdem.api.range import Range
+from neholdem.api.constants import Constants
+from neholdem.core.card import Card
 
 
 class TestRange(unittest.TestCase):
